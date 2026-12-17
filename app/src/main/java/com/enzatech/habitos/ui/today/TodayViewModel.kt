@@ -255,10 +255,6 @@ class TodayViewModel(
         }
     }
 
-    fun onStartFocusPending() {
-        _events.trySend(TodayEvent.GentleMessage(R.string.today_focus_pending))
-    }
-
     fun onRunRoutinePending() {
         _events.trySend(TodayEvent.GentleMessage(R.string.today_routine_pending))
     }

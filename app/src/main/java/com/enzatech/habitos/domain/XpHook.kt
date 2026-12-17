@@ -1,9 +1,10 @@
 package com.enzatech.habitos.domain
 
+import com.enzatech.habitos.data.db.FocusSessionEntity
 import com.enzatech.habitos.data.db.TaskEntity
 
 /**
- * Hook invoked when a task transitions to DONE (wired to XP & streaks in Phase 10).
+ * Hooks invoked on completions (wired to XP & streaks in Phase 10).
  */
 fun interface TaskCompletionHook {
     suspend fun onTaskCompleted(task: TaskEntity)
@@ -11,4 +12,12 @@ fun interface TaskCompletionHook {
 
 object NoOpTaskCompletionHook : TaskCompletionHook {
     override suspend fun onTaskCompleted(task: TaskEntity) = Unit
+}
+
+fun interface FocusCompletionHook {
+    suspend fun onFocusCompleted(session: FocusSessionEntity)
+}
+
+object NoOpFocusCompletionHook : FocusCompletionHook {
+    override suspend fun onFocusCompleted(session: FocusSessionEntity) = Unit
 }

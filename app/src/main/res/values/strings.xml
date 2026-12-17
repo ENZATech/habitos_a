@@ -55,8 +55,32 @@
     <string name="today_timeline_unscheduled">Unscheduled time</string>
     <string name="today_timeline_now_cd">Current time marker</string>
     <string name="today_timeline_block_cd">%1$s at %2$s for %3$d minutes</string>
-    <string name="today_focus_pending">Focus mode will be wired in the next phase.</string>
     <string name="today_routine_pending">Routine runner will be wired in a later phase.</string>
+
+    <!-- Focus -->
+    <string name="focus_back_cd">Leave focus mode</string>
+    <string name="focus_of_minutes">of %1$d min</string>
+    <string name="focus_ring_cd">%1$s remaining out of %2$d minutes</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_done">Done</string>
+    <string name="focus_plus_five">+5 min</string>
+    <string name="focus_stuck">Stuck? Make it smaller</string>
+    <string name="focus_break_title">5-minute break</string>
+    <string name="focus_finish_headline">Nice. %1$d minutes done.</string>
+    <string name="focus_finish_break_headline">Nice. Break complete.</string>
+    <string name="focus_finish_subtitle">Take a breath before deciding what comes next.</string>
+    <string name="focus_take_break">Take a 5-minute break</string>
+    <string name="focus_next_task">Next task</string>
+    <string name="focus_stuck_title">Make it smaller</string>
+    <string name="focus_stuck_subtitle">Pick one tiny starting step to build momentum.</string>
+    <string name="focus_stuck_opt_1">Open it and read the first line</string>
+    <string name="focus_stuck_opt_2">Do just 2 minutes</string>
+    <string name="focus_stuck_opt_3">Write the next 3 steps</string>
+    <string name="focus_stuck_custom_label">Or type your own tiny step</string>
+    <string name="focus_stuck_custom_go">Start 3 min</string>
+    <string name="focus_stuck_custom_cd">Start 3-minute focus on custom step</string>
+    <string name="focus_default_title">Focus</string>
 
     <!-- Inbox -->
     <string name="inbox_capture_hint">What\'s on your mind?</string>

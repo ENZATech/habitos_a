@@ -50,3 +50,10 @@
 - **Unscheduled Section in Plan (`DayTimeline.kt`, `AreaChip.kt`)**: Reused `DayTimeline` from Phase 4 with optional `combinedClickable` long-press support on both timed blocks and unscheduled-time chips so every task on a planned day can be edited or moved via the long-press menu.
 - **Next Free Slot (`NextFreeSlotFinder.kt`)**: Searches 5-minute aligned slots starting from `now` (if target is today) or `06:00` (if future day) up to `23:00`, ignoring `DONE` / `SKIPPED` tasks and the task being moved, and spilling cleanly into subsequent days (`06:00`) up to 14 days ahead if the current day has no remaining gap.
 - **Move to Tomorrow (`PlanViewModel.kt`)**: Moves the task to `LocalDate.now().plusDays(1)` as `PLANNED` while preserving its `startMinute` (if set).
+
+## Phase 6: Focus Mode
+
+- **Session Persistence & Restore (`FocusViewModel.kt`, `FocusTimerCalculator.kt`)**: Stored `activeSessionId` and `isBreak` in `SavedStateHandle` backed by Room `FocusSessionEntity` (`endAtMillis` when `RUNNING`, `remainingMsWhenPaused` when `PAUSED`). Restoring after rotation or process death reads from Room and computes remaining time strictly from `System.currentTimeMillis()`.
+- **Reusable Timer Ring (`FocusTimerRing.kt`)**: Built in `ui/components/` so Phase 8 Routine runner can reuse the exact `12dp` primary-on-track Canvas ring.
+- **Done vs. Finish Screen (`FocusViewModel.kt`)**: Pressing `Done` mid-timer marks both the task (triggering `TaskCompletionHook`) and session `DONE` and navigates back; letting the timer reach `00:00` transitions the session to `DONE`, invokes `FocusCompletionHook`, and shows `'Nice. X minutes done.'` with `'Take a 5-minute break'` and `'Next task'`.
+- **Stuck? Make it smaller (`FocusStuckSheet.kt`)**: Selecting a built-in suggestion (`2` or `5` min) or typing a custom step (`3` min) marks the active session `ABANDONED`, inserts a subtask linked to the root parent task, and navigates into focus on the new subtask.

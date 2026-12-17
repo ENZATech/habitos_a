@@ -9,6 +9,8 @@ import com.enzatech.habitos.data.repo.AreaRepository
 import com.enzatech.habitos.data.repo.FocusRepository
 import com.enzatech.habitos.data.repo.RoutineRepository
 import com.enzatech.habitos.data.repo.TaskRepository
+import com.enzatech.habitos.domain.FocusCompletionHook
+import com.enzatech.habitos.domain.NoOpFocusCompletionHook
 import com.enzatech.habitos.domain.NoOpTaskCompletionHook
 import com.enzatech.habitos.domain.TaskCompletionHook
 
@@ -35,4 +37,5 @@ class AppContainer(context: Context) {
     val statsStore: StatsStore = StatsStore(appContext)
 
     val taskCompletionHook: TaskCompletionHook = NoOpTaskCompletionHook
+    val focusCompletionHook: FocusCompletionHook = NoOpFocusCompletionHook
 }
