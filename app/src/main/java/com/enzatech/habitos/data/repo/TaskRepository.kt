@@ -3,6 +3,7 @@ package com.enzatech.habitos.data.repo
 import com.enzatech.habitos.data.db.TaskDao
 import com.enzatech.habitos.data.db.TaskEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class TaskRepository(private val taskDao: TaskDao) {
     fun observeTasksForDay(epochDay: Long): Flow<List<TaskEntity>> =
@@ -15,6 +16,11 @@ class TaskRepository(private val taskDao: TaskDao) {
 
     fun observeSubtasks(parentTaskId: Long): Flow<List<TaskEntity>> =
         taskDao.observeSubtasks(parentTaskId)
+
+    fun observeSubtaskCounts(): Flow<Map<Long, Int>> =
+        taskDao.observeSubtaskCounts().map { rows ->
+            rows.associate { it.parentTaskId to it.count }
+        }
 
     fun observeTasksInRange(startEpochDay: Long, endEpochDay: Long): Flow<List<TaskEntity>> =
         taskDao.observeTasksInRange(startEpochDay, endEpochDay)
@@ -35,11 +41,21 @@ class TaskRepository(private val taskDao: TaskDao) {
     suspend fun getFuturePlannedTasksWithReminders(fromEpochDay: Long): List<TaskEntity> =
         taskDao.getFuturePlannedTasksWithReminders(fromEpochDay)
 
+    suspend fun countBig3ForDay(epochDay: Long, excludeTaskId: Long = 0L): Int =
+        taskDao.countBig3ForDay(epochDay, excludeTaskId)
+
     suspend fun addTask(task: TaskEntity): Long = taskDao.insert(task)
 
     suspend fun updateTask(task: TaskEntity) = taskDao.update(task)
 
     suspend fun deleteTask(taskId: Long) = taskDao.deleteById(taskId)
 
-    suspend fun restoreTask(task: TaskEntity): Long = taskDao.insert(task)
+    suspend fun restoreTask(task: TaskEntity, subtasks: List<TaskEntity> = emptyList()): Long =
+        taskDao.restoreTaskWithSubtasks(task, subtasks)
+
+    suspend fun saveTaskWithSubtasks(
+        task: TaskEntity,
+        subtasksToSave: List<TaskEntity>,
+        subtaskIdsToDelete: List<Long>,
+    ): Long = taskDao.saveTaskWithSubtasks(task, subtasksToSave, subtaskIdsToDelete)
 }

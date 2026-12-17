@@ -134,3 +134,16 @@ fun areaChipTextColor(accent: Color, isDark: Boolean): Color {
         }
     }
 }
+
+/**
+ * Parses a #RRGGBB or #AARRGGBB hex string into a Compose [Color].
+ */
+fun parseHexColor(hex: String, fallback: Color = LightPrimary): Color {
+    val cleaned = hex.removePrefix("#")
+    val parsed = cleaned.toLongOrNull(16) ?: return fallback
+    return when (cleaned.length) {
+        6 -> Color((0xFF000000L or parsed).toInt())
+        8 -> Color(parsed.toInt())
+        else -> fallback
+    }
+}

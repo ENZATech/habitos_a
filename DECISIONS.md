@@ -28,3 +28,11 @@
 - **Life-Area Seeding (`AppDatabase.seedCallback`)**: Seeded the six default areas synchronously inside `RoomDatabase.Callback.onCreate` via `SQLiteDatabase.insert` so initial queries immediately observe seeded areas without coroutine race conditions.
 - **Subtask Hierarchy (`TaskDao`)**: Top-level day/inbox/rollover queries filter `parentTaskId IS NULL`, while subtasks are observed via `observeSubtasks(parentTaskId)`. Deleting a parent task also deletes its direct subtasks (`WHERE id = :taskId OR parentTaskId = :taskId`) without cascading across unrelated queries.
 - **Database Creation on Launch (`HabitOSApp`)**: Triggers a background `Dispatchers.IO` read (`container.areaRepository.getAreas()`) in `Application.onCreate` so SQLite creation and seeding run immediately without blocking the main thread.
+
+## Phase 3: Inbox and Task Editor
+
+- **Speech Recognizer Visibility (`AndroidManifest.xml`)**: Added `<queries>` for `android.speech.action.RECOGNIZE_SPEECH` so `resolveActivity` detects installed speech recognizers reliably on Android 11+ (`targetSdk = 36`), hiding the mic button only when no recognizer exists.
+- **Keep Keyboard Open on Capture (`InboxCaptureBar.kt`)**: Configured `ImeAction.Send` + `onPreviewKeyEvent(Key.Enter)` without calling `defaultKeyboardAction`, refocusing the input and keeping the software keyboard visible for rapid brain-dump capture.
+- **No-Red Swipe Backgrounds (`InboxTaskRow.kt`)**: Used soft `success` tint for swipe right ("Do today") and soft `warning` tint for swipe left ("Delete") to adhere strictly to "Never use red anywhere."
+- **Task Status Transitions in Editor (`TaskEditorState.kt`)**: Scheduling an uncompleted task sets `status = PLANNED`; clearing its date clears `startMinute` and `isBig3` and returns `status = INBOX`. Picking a start time or starring Big 3 while unscheduled defaults the date to today.
+- **Reusable Task Editor (`ui/components/taskeditor/`)**: Shared state model, reducer, pickers, subtasks editor, and modal sheet built for reuse in Phase 4 (Today) and Phase 5 (Plan).

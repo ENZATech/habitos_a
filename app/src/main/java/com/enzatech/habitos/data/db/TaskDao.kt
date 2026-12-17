@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -108,6 +109,27 @@ interface TaskDao {
     @Query("SELECT * FROM tasks ORDER BY id ASC")
     suspend fun getAll(): List<TaskEntity>
 
+    @Query(
+        """
+        SELECT COUNT(*) FROM tasks
+        WHERE scheduledEpochDay = :epochDay
+          AND isBig3 = 1
+          AND status != 'SKIPPED'
+          AND parentTaskId IS NULL
+          AND id != :excludeTaskId
+        """,
+    )
+    suspend fun countBig3ForDay(epochDay: Long, excludeTaskId: Long): Int
+
+    @Query(
+        """
+        SELECT parentTaskId, COUNT(*) AS count FROM tasks
+        WHERE parentTaskId IS NOT NULL
+        GROUP BY parentTaskId
+        """,
+    )
+    fun observeSubtaskCounts(): Flow<List<SubtaskCountTuple>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(task: TaskEntity): Long
 
@@ -120,6 +142,47 @@ interface TaskDao {
     @Query("DELETE FROM tasks WHERE id = :taskId OR parentTaskId = :taskId")
     suspend fun deleteById(taskId: Long)
 
+    @Query("DELETE FROM tasks WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+
     @Query("DELETE FROM tasks")
     suspend fun deleteAll()
+
+    @Transaction
+    suspend fun saveTaskWithSubtasks(
+        task: TaskEntity,
+        subtasksToSave: List<TaskEntity>,
+        subtaskIdsToDelete: List<Long>,
+    ): Long {
+        val parentId = if (task.id == 0L) {
+            insert(task)
+        } else {
+            update(task)
+            task.id
+        }
+        if (subtaskIdsToDelete.isNotEmpty()) {
+            deleteByIds(subtaskIdsToDelete)
+        }
+        if (subtasksToSave.isNotEmpty()) {
+            insertAll(subtasksToSave.map { it.copy(parentTaskId = parentId) })
+        }
+        return parentId
+    }
+
+    @Transaction
+    suspend fun restoreTaskWithSubtasks(
+        task: TaskEntity,
+        subtasks: List<TaskEntity>,
+    ): Long {
+        val parentId = insert(task)
+        if (subtasks.isNotEmpty()) {
+            insertAll(subtasks.map { it.copy(parentTaskId = parentId) })
+        }
+        return parentId
+    }
 }
+
+data class SubtaskCountTuple(
+    val parentTaskId: Long,
+    val count: Int,
+)
