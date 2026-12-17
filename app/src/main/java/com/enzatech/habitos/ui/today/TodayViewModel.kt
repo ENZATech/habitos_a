@@ -258,8 +258,4 @@ class TodayViewModel(
             editorState.value = null
         }
     }
-
-    fun onRunRoutinePending() {
-        _events.trySend(TodayEvent.GentleMessage(R.string.today_routine_pending))
-    }
 }

@@ -65,3 +65,9 @@
 - **Nudge Check (`ReminderReceiver.kt`)**: Before posting a `NUDGE`, verifies the task is still `PLANNED` and checks `FocusSessionDao.hasSessionForTaskSince` from midnight of the current day so starting focus suppresses the nudge.
 - **Focus Finish Notification (`ReminderScheduler.kt`, `FocusViewModel.kt`)**: Scheduled a `focus`-channel alarm at `endAtMillis` on start/resume/`+5 min` and cancelled it on pause, Done, or smaller-step switch so focus completion alerts fire even when the app is backgrounded.
 - **Notification Permission Rationale (`NotificationPermissionHost.kt`)**: Hosted once at `HabitOSNavHost` and triggered via `AppContainer` the first time any task with `reminderEnabled = true` is saved on API 33+.
+
+## Phase 8: Routines
+
+- **Empty State Templates (`RoutineEmptyTemplatesState.kt`, `RoutineReminderTimes.kt`)**: Morning (`Drink water`, `Wash up`, `Breakfast`, `Plan the day` 5 min) and Night (`Pack bag`, `Phone on charger`, `Brush teeth`) templates prefill all 7 days, `isEssential = true`, `startMinute = null` (so alarms only start if user chooses a start time), and match the seeded `Health` / `Rest` areas.
+- **Routine START Reminder (`RoutineReminderTimes.kt`, `ReminderScheduler.kt`, `ReminderReceiver.kt`)**: Routines with a `startMinute` schedule their next active weekday occurrence through `ReminderScheduler` and automatically schedule the following weekday occurrence when fired.
+- **Routine Runner Progress & Skip (`RoutineRunViewModel.kt`)**: Both `Done step` and `Skip` record the step ID in `RoutineLogEntity.completedStepIds` so leaving mid-routine resumes cleanly on the next unhandled step. Completing the final step marks `finished = true` and triggers `RoutineCompletionHook` (for Phase 10 XP). Re-launching an already-finished routine on the same day starts fresh from step 1.

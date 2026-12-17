@@ -1,6 +1,7 @@
 package com.enzatech.habitos.domain
 
 import com.enzatech.habitos.data.db.FocusSessionEntity
+import com.enzatech.habitos.data.db.RoutineEntity
 import com.enzatech.habitos.data.db.TaskEntity
 
 /**
@@ -20,4 +21,12 @@ fun interface FocusCompletionHook {
 
 object NoOpFocusCompletionHook : FocusCompletionHook {
     override suspend fun onFocusCompleted(session: FocusSessionEntity) = Unit
+}
+
+fun interface RoutineCompletionHook {
+    suspend fun onRoutineCompleted(routine: RoutineEntity)
+}
+
+object NoOpRoutineCompletionHook : RoutineCompletionHook {
+    override suspend fun onRoutineCompleted(routine: RoutineEntity) = Unit
 }

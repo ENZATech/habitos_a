@@ -24,6 +24,7 @@ import com.enzatech.habitos.ui.focus.FocusScreen
 import com.enzatech.habitos.ui.inbox.InboxScreen
 import com.enzatech.habitos.ui.plan.PlanScreen
 import com.enzatech.habitos.ui.rewards.MeScreen
+import com.enzatech.habitos.ui.routines.RoutineRunScreen
 import com.enzatech.habitos.ui.routines.RoutinesScreen
 import com.enzatech.habitos.ui.theme.HabitOSMotion
 import com.enzatech.habitos.ui.theme.HabitOSTheme
@@ -31,8 +32,11 @@ import com.enzatech.habitos.ui.theme.rememberShouldAnimate
 import com.enzatech.habitos.ui.today.TodayScreen
 
 const val FOCUS_ROUTE_PATTERN = "focus/{taskId}"
+const val ROUTINE_RUN_ROUTE_PATTERN = "routine_run/{routineId}"
 
 fun focusRoute(taskId: Long): String = "focus/$taskId"
+
+fun routineRunRoute(routineId: Long): String = "routine_run/$routineId"
 
 /**
  * Root navigation container hosting the 5 main HabitOS tabs and full-screen routes.
@@ -41,13 +45,18 @@ fun focusRoute(taskId: Long): String = "focus/$taskId"
 fun HabitOSNavHost(
     pendingFocusTaskId: Long? = null,
     onFocusDeepLinkHandled: () -> Unit = {},
+    pendingRoutineRunId: Long? = null,
+    onRoutineDeepLinkHandled: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val shouldAnimate = rememberShouldAnimate()
-    val showBottomBar = currentDestination?.route != FOCUS_ROUTE_PATTERN
+    val showBottomBar = currentDestination?.route !in setOf(
+        FOCUS_ROUTE_PATTERN,
+        ROUTINE_RUN_ROUTE_PATTERN,
+    )
 
     LaunchedEffect(pendingFocusTaskId) {
         val taskId = pendingFocusTaskId ?: return@LaunchedEffect
@@ -55,6 +64,14 @@ fun HabitOSNavHost(
             launchSingleTop = true
         }
         onFocusDeepLinkHandled()
+    }
+
+    LaunchedEffect(pendingRoutineRunId) {
+        val routineId = pendingRoutineRunId ?: return@LaunchedEffect
+        navController.navigate(routineRunRoute(routineId)) {
+            launchSingleTop = true
+        }
+        onRoutineDeepLinkHandled()
     }
 
     val navigateToTab: (HabitOSDestination) -> Unit = { destination ->
@@ -96,11 +113,16 @@ fun HabitOSNavHost(
                 TodayScreen(
                     onOpenInbox = { navigateToTab(HabitOSDestination.Inbox) },
                     onStartFocus = { taskId -> navController.navigate(focusRoute(taskId)) },
+                    onRunRoutine = { routineId -> navController.navigate(routineRunRoute(routineId)) },
                 )
             }
             composable(HabitOSDestination.Inbox.route) { InboxScreen() }
             composable(HabitOSDestination.Plan.route) { PlanScreen() }
-            composable(HabitOSDestination.Routines.route) { RoutinesScreen() }
+            composable(HabitOSDestination.Routines.route) {
+                RoutinesScreen(
+                    onRunRoutine = { routineId -> navController.navigate(routineRunRoute(routineId)) },
+                )
+            }
             composable(HabitOSDestination.Me.route) { MeScreen() }
             composable(
                 route = FOCUS_ROUTE_PATTERN,
@@ -115,6 +137,16 @@ fun HabitOSNavHost(
                             popUpTo(FOCUS_ROUTE_PATTERN) { inclusive = true }
                         }
                     },
+                )
+            }
+            composable(
+                route = ROUTINE_RUN_ROUTE_PATTERN,
+                arguments = listOf(navArgument("routineId") { type = NavType.LongType }),
+            ) { entry ->
+                val routineId = entry.arguments?.getLong("routineId") ?: 0L
+                RoutineRunScreen(
+                    routineId = routineId,
+                    onNavigateBack = { navController.popBackStack() },
                 )
             }
         }

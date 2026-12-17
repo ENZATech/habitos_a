@@ -9,7 +9,6 @@
     <string name="nav_me">Me</string>
 
     <!-- Phase 1 placeholder subtitles -->
-    <string name="placeholder_routines_subtitle">Gentle daily anchors.</string>
     <string name="placeholder_me_subtitle">Progress, streaks, and settings.</string>
 
     <!-- Plan -->
@@ -154,4 +153,45 @@
     <string name="editor_date_today">Today</string>
     <string name="editor_date_tomorrow">Tomorrow</string>
     <string name="editor_title_required">Give this task a title first</string>
+
+    <!-- Routines -->
+    <string name="routines_new_button">New routine</string>
+    <string name="routines_essential_badge">Essential</string>
+    <string name="routines_card_cd">Edit %1$s routine</string>
+    <string name="routines_empty_headline">No routines yet</string>
+    <string name="routines_empty_body">Try a gentle template or create your own.</string>
+    <string name="routines_template_morning">Morning</string>
+    <string name="routines_template_morning_desc">Drink water • Wash up • Breakfast • Plan the day (5 min)</string>
+    <string name="routines_template_night">Night</string>
+    <string name="routines_template_night_desc">Pack bag • Phone on charger • Brush teeth</string>
+    <string name="routines_template_use">Use %1$s template</string>
+    <string name="routines_editor_new_title">New routine</string>
+    <string name="routines_editor_edit_title">Edit routine</string>
+    <string name="routines_editor_name_label">Routine name</string>
+    <string name="routines_editor_days_label">Days</string>
+    <string name="routines_editor_start_time_label">Start time (optional)</string>
+    <string name="routines_editor_no_start_time">No reminder time</string>
+    <string name="routines_editor_essential_label">Essential routine</string>
+    <string name="routines_editor_essential_hint">Kept visible on rough days</string>
+    <string name="routines_editor_steps_label">Steps</string>
+    <string name="routines_editor_step_title_hint">Step title</string>
+    <string name="routines_editor_step_min_hint">Min</string>
+    <string name="routines_editor_step_add_cd">Add step</string>
+    <string name="routines_editor_step_up_cd">Move step up</string>
+    <string name="routines_editor_step_down_cd">Move step down</string>
+    <string name="routines_editor_step_remove_cd">Remove step</string>
+    <string name="routines_editor_name_required">Give this routine a name first</string>
+    <string name="routines_editor_steps_required">Add at least one step</string>
+    <string name="routines_editor_days_required">Pick at least one day</string>
+    <string name="routines_editor_delete">Delete routine</string>
+    <string name="routines_run_back_cd">Leave routine runner</string>
+    <string name="routines_run_step_counter">Step %1$d of %2$d</string>
+    <string name="routines_run_done_step">Done step</string>
+    <string name="routines_run_skip">Skip</string>
+    <string name="routines_run_back">Back</string>
+    <string name="routines_run_complete_title">Nice. %1$s complete.</string>
+    <string name="routines_run_complete_body">Every step counts.</string>
+    <string name="routines_run_complete_done">Done</string>
+    <string name="reminder_routine_title">Time for %1$s</string>
+    <string name="reminder_routine_body">%1$d steps • %2$d min</string>
 </resources>

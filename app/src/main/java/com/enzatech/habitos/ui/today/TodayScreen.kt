@@ -42,6 +42,7 @@ import com.enzatech.habitos.ui.theme.HabitOSTheme
 fun TodayScreen(
     onOpenInbox: () -> Unit,
     onStartFocus: (Long) -> Unit,
+    onRunRoutine: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = rememberAppContainer()
@@ -83,7 +84,7 @@ fun TodayScreen(
         onToggleBig3 = viewModel::toggleBig3,
         onToggleLater = viewModel::toggleLaterExpanded,
         onStartFocus = onStartFocus,
-        onRunRoutine = { viewModel.onRunRoutinePending() },
+        onRunRoutine = onRunRoutine,
         onTaskClick = viewModel::openTaskEditor,
         onPickBig3FromInbox = onOpenInbox,
         onEditorAction = viewModel::onEditorAction,

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 class MainActivity : ComponentActivity() {
     private val pendingFocusTaskId = MutableStateFlow<Long?>(null)
+    private val pendingRoutineRunId = MutableStateFlow<Long?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,10 +25,13 @@ class MainActivity : ComponentActivity() {
         handleNotificationIntent(intent)
         setContent {
             val focusTaskId by pendingFocusTaskId.collectAsStateWithLifecycle()
+            val routineRunId by pendingRoutineRunId.collectAsStateWithLifecycle()
             HabitOSTheme {
                 HabitOSNavHost(
                     pendingFocusTaskId = focusTaskId,
                     onFocusDeepLinkHandled = { pendingFocusTaskId.value = null },
+                    pendingRoutineRunId = routineRunId,
+                    onRoutineDeepLinkHandled = { pendingRoutineRunId.value = null },
                 )
             }
         }
@@ -51,10 +55,16 @@ class MainActivity : ComponentActivity() {
             pendingFocusTaskId.value = focusTaskId
             intent.removeExtra(EXTRA_FOCUS_TASK_ID)
         }
+        val routineRunId = intent.getLongExtra(EXTRA_ROUTINE_RUN_ID, -1L)
+        if (routineRunId > 0L) {
+            pendingRoutineRunId.value = routineRunId
+            intent.removeExtra(EXTRA_ROUTINE_RUN_ID)
+        }
     }
 
     companion object {
         const val EXTRA_FOCUS_TASK_ID = "extra_focus_task_id"
+        const val EXTRA_ROUTINE_RUN_ID = "extra_routine_run_id"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
     }
 }

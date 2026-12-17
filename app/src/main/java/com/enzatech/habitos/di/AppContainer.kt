@@ -11,7 +11,9 @@ import com.enzatech.habitos.data.repo.RoutineRepository
 import com.enzatech.habitos.data.repo.TaskRepository
 import com.enzatech.habitos.domain.FocusCompletionHook
 import com.enzatech.habitos.domain.NoOpFocusCompletionHook
+import com.enzatech.habitos.domain.NoOpRoutineCompletionHook
 import com.enzatech.habitos.domain.NoOpTaskCompletionHook
+import com.enzatech.habitos.domain.RoutineCompletionHook
 import com.enzatech.habitos.domain.TaskCompletionHook
 import com.enzatech.habitos.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +40,7 @@ class AppContainer(context: Context) {
     val reminderScheduler: ReminderScheduler = ReminderScheduler(
         context = appContext,
         taskDao = database.taskDao(),
+        routineDao = database.routineDao(),
         settingsStore = settingsStore,
     )
 
@@ -47,11 +50,16 @@ class AppContainer(context: Context) {
         onTaskChanged = { reminderScheduler.scheduleFor(it) },
         onTaskDeleted = { reminderScheduler.cancelFor(it) },
     )
-    val routineRepository: RoutineRepository = RoutineRepository(database.routineDao())
+    val routineRepository: RoutineRepository = RoutineRepository(
+        routineDao = database.routineDao(),
+        onRoutineChanged = { reminderScheduler.scheduleForRoutine(it) },
+        onRoutineDeleted = { reminderScheduler.cancelForRoutine(it) },
+    )
     val focusRepository: FocusRepository = FocusRepository(database.focusSessionDao())
 
     val taskCompletionHook: TaskCompletionHook = NoOpTaskCompletionHook
     val focusCompletionHook: FocusCompletionHook = NoOpFocusCompletionHook
+    val routineCompletionHook: RoutineCompletionHook = NoOpRoutineCompletionHook
 
     private val _notificationPermissionRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val notificationPermissionRequests: Flow<Unit> = _notificationPermissionRequests.asSharedFlow()

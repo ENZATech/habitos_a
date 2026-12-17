@@ -8,7 +8,11 @@ import com.enzatech.habitos.data.db.RoutineWithSteps
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class RoutineRepository(private val routineDao: RoutineDao) {
+class RoutineRepository(
+    private val routineDao: RoutineDao,
+    private val onRoutineChanged: suspend (RoutineEntity) -> Unit = {},
+    private val onRoutineDeleted: suspend (Long) -> Unit = {},
+) {
     fun observeActiveRoutines(): Flow<List<RoutineWithSteps>> =
         routineDao.observeActiveRoutinesWithSteps().map { list ->
             list.map { item -> item.copy(steps = item.steps.sortedBy { it.sortOrder }) }
@@ -36,9 +40,16 @@ class RoutineRepository(private val routineDao: RoutineDao) {
     suspend fun saveRoutine(
         routine: RoutineEntity,
         steps: List<RoutineStepEntity>,
-    ): Long = routineDao.saveRoutineWithSteps(routine, steps)
+    ): Long {
+        val id = routineDao.saveRoutineWithSteps(routine, steps)
+        onRoutineChanged(routine.copy(id = id))
+        return id
+    }
 
-    suspend fun deleteRoutine(routineId: Long) = routineDao.deleteRoutineById(routineId)
+    suspend fun deleteRoutine(routineId: Long) {
+        routineDao.deleteRoutineById(routineId)
+        onRoutineDeleted(routineId)
+    }
 
     suspend fun saveLog(log: RoutineLogEntity): Long = routineDao.upsertLog(log)
 }

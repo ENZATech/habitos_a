@@ -5,12 +5,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.enzatech.habitos.data.db.RoutineDao
+import com.enzatech.habitos.data.db.RoutineEntity
 import com.enzatech.habitos.data.db.TaskDao
 import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.data.prefs.SettingsStore
 import com.enzatech.habitos.domain.ReminderKind
+import com.enzatech.habitos.domain.computeNextRoutineStartMillis
 import com.enzatech.habitos.domain.computeReminderTimes
 import com.enzatech.habitos.domain.reminderRequestCode
+import com.enzatech.habitos.domain.routineRequestCode
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
@@ -20,6 +24,7 @@ import java.time.LocalDate
 class ReminderScheduler(
     private val context: Context,
     private val taskDao: TaskDao,
+    private val routineDao: RoutineDao,
     private val settingsStore: SettingsStore,
 ) {
     private val alarmManager: AlarmManager? = context.getSystemService(AlarmManager::class.java)
@@ -101,10 +106,36 @@ class ReminderScheduler(
         }
     }
 
+    fun scheduleForRoutine(routine: RoutineEntity) {
+        if (routine.id <= 0L) return
+        cancelForRoutine(routine.id)
+        val triggerAt = computeNextRoutineStartMillis(routine) ?: return
+        val pending = buildRoutinePendingIntent(
+            routineId = routine.id,
+            flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        ) ?: return
+        scheduleAlarm(triggerAt, pending)
+    }
+
+    fun cancelForRoutine(routineId: Long) {
+        if (routineId <= 0L) return
+        val manager = alarmManager ?: return
+        val pending = buildRoutinePendingIntent(
+            routineId = routineId,
+            flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE,
+        )
+        if (pending != null) {
+            manager.cancel(pending)
+            pending.cancel()
+        }
+    }
+
     suspend fun rescheduleAllFuture() {
         val today = LocalDate.now().toEpochDay()
         val tasks = taskDao.getFuturePlannedTasksWithReminders(today)
         tasks.forEach { scheduleFor(it) }
+        val routines = routineDao.getAllRoutines()
+        routines.filter { it.isActive && it.startMinute != null }.forEach { scheduleForRoutine(it) }
     }
 
     private fun scheduleAlarm(triggerAtMillis: Long, pendingIntent: PendingIntent) {
@@ -153,6 +184,22 @@ class ReminderScheduler(
         return PendingIntent.getBroadcast(
             context,
             FOCUS_FINISH_REQUEST_CODE,
+            intent,
+            flags,
+        )
+    }
+
+    private fun buildRoutinePendingIntent(
+        routineId: Long,
+        flags: Int,
+    ): PendingIntent? {
+        val intent = Intent(context, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_ROUTINE_START
+            putExtra(ReminderReceiver.EXTRA_ROUTINE_ID, routineId)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            routineRequestCode(routineId),
             intent,
             flags,
         )
