@@ -44,6 +44,7 @@ data class TodayUiState(
     val showKeepsMovingTimePicker: Boolean = false,
     val smallerStepTask: TaskEntity? = null,
     val customSmallerStepText: String = "",
+    val allRoutinesFinishedToday: Boolean = false,
     val isLoading: Boolean = true,
 ) {
     val progress: Float
@@ -51,6 +52,10 @@ data class TodayUiState(
 
     val hasAnyTasks: Boolean
         get() = totalCount > 0
+
+    val isAllDoneForToday: Boolean
+        get() = (totalCount > 0 && doneCount == totalCount) ||
+            (totalCount == 0 && routinesToday.isNotEmpty() && allRoutinesFinishedToday)
 }
 
 sealed interface TodayEvent {

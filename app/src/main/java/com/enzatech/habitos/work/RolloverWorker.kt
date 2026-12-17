@@ -15,6 +15,7 @@ class RolloverWorker(
     override suspend fun doWork(): Result {
         val app = applicationContext as HabitOSApp
         app.container.rolloverUseCase.run()
+        app.container.rewardsCoordinator.syncMidnightAndAchievements()
         app.container.reminderScheduler.rescheduleAllFuture()
         return Result.success()
     }

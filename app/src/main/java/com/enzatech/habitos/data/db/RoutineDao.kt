@@ -31,6 +31,12 @@ interface RoutineDao {
     @Query("SELECT * FROM routine_logs WHERE routineId = :routineId AND epochDay = :epochDay LIMIT 1")
     suspend fun getLogForDay(routineId: Long, epochDay: Long): RoutineLogEntity?
 
+    @Query("SELECT * FROM routine_logs WHERE finished = 1")
+    fun observeFinishedLogs(): Flow<List<RoutineLogEntity>>
+
+    @Query("SELECT COUNT(*) FROM routine_logs WHERE finished = 1")
+    suspend fun countFinishedLogs(): Int
+
     @Query("SELECT * FROM routines ORDER BY id ASC")
     suspend fun getAllRoutines(): List<RoutineEntity>
 

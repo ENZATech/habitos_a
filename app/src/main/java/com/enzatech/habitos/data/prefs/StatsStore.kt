@@ -21,6 +21,8 @@ data class UserStats(
     val lastSuccessEpochDay: Long? = null,
     val badDayEpochDay: Long? = null,
     val achievements: Set<String> = emptySet(),
+    val frozenEpochDays: Set<Long> = emptySet(),
+    val freshStartEpochDay: Long? = null,
 )
 
 private val Context.statsDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -38,6 +40,8 @@ class StatsStore(private val context: Context) {
         val lastSuccessEpochDay = longPreferencesKey("lastSuccessEpochDay")
         val badDayEpochDay = longPreferencesKey("badDayEpochDay")
         val achievements = stringSetPreferencesKey("achievements")
+        val frozenEpochDays = stringSetPreferencesKey("frozenEpochDays")
+        val freshStartEpochDay = longPreferencesKey("freshStartEpochDay")
     }
 
     val stats: Flow<UserStats> = context.statsDataStore.data
@@ -56,6 +60,11 @@ class StatsStore(private val context: Context) {
                 lastSuccessEpochDay = prefs[Keys.lastSuccessEpochDay],
                 badDayEpochDay = prefs[Keys.badDayEpochDay],
                 achievements = prefs[Keys.achievements] ?: emptySet(),
+                frozenEpochDays = prefs[Keys.frozenEpochDays]
+                    ?.mapNotNull { it.toLongOrNull() }
+                    ?.toSet()
+                    ?: emptySet(),
+                freshStartEpochDay = prefs[Keys.freshStartEpochDay],
             )
         }
 
@@ -68,6 +77,11 @@ class StatsStore(private val context: Context) {
                 lastSuccessEpochDay = prefs[Keys.lastSuccessEpochDay],
                 badDayEpochDay = prefs[Keys.badDayEpochDay],
                 achievements = prefs[Keys.achievements] ?: emptySet(),
+                frozenEpochDays = prefs[Keys.frozenEpochDays]
+                    ?.mapNotNull { it.toLongOrNull() }
+                    ?.toSet()
+                    ?: emptySet(),
+                freshStartEpochDay = prefs[Keys.freshStartEpochDay],
             )
             val updated = transform(current)
             prefs[Keys.xp] = updated.xp
@@ -84,6 +98,12 @@ class StatsStore(private val context: Context) {
                 prefs.remove(Keys.badDayEpochDay)
             }
             prefs[Keys.achievements] = updated.achievements
+            prefs[Keys.frozenEpochDays] = updated.frozenEpochDays.map { it.toString() }.toSet()
+            if (updated.freshStartEpochDay != null) {
+                prefs[Keys.freshStartEpochDay] = updated.freshStartEpochDay
+            } else {
+                prefs.remove(Keys.freshStartEpochDay)
+            }
         }
     }
 

@@ -10,9 +10,7 @@ import com.enzatech.habitos.data.repo.FocusRepository
 import com.enzatech.habitos.data.repo.RoutineRepository
 import com.enzatech.habitos.data.repo.TaskRepository
 import com.enzatech.habitos.domain.FocusCompletionHook
-import com.enzatech.habitos.domain.NoOpFocusCompletionHook
-import com.enzatech.habitos.domain.NoOpRoutineCompletionHook
-import com.enzatech.habitos.domain.NoOpTaskCompletionHook
+import com.enzatech.habitos.domain.RewardsCoordinator
 import com.enzatech.habitos.domain.RolloverUseCase
 import com.enzatech.habitos.domain.RoutineCompletionHook
 import com.enzatech.habitos.domain.TaskCompletionHook
@@ -60,9 +58,16 @@ class AppContainer(context: Context) {
 
     val rolloverUseCase: RolloverUseCase = RolloverUseCase(taskRepository)
 
-    val taskCompletionHook: TaskCompletionHook = NoOpTaskCompletionHook
-    val focusCompletionHook: FocusCompletionHook = NoOpFocusCompletionHook
-    val routineCompletionHook: RoutineCompletionHook = NoOpRoutineCompletionHook
+    val rewardsCoordinator: RewardsCoordinator = RewardsCoordinator(
+        statsStore = statsStore,
+        taskRepository = taskRepository,
+        focusRepository = focusRepository,
+        routineRepository = routineRepository,
+    )
+
+    val taskCompletionHook: TaskCompletionHook = rewardsCoordinator
+    val focusCompletionHook: FocusCompletionHook = rewardsCoordinator
+    val routineCompletionHook: RoutineCompletionHook = rewardsCoordinator
 
     private val _notificationPermissionRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val notificationPermissionRequests: Flow<Unit> = _notificationPermissionRequests.asSharedFlow()

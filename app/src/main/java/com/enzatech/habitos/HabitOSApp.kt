@@ -26,6 +26,7 @@ class HabitOSApp : Application() {
         appScope.launch {
             container.areaRepository.getAreas()
             container.rolloverUseCase.run()
+            container.rewardsCoordinator.syncMidnightAndAchievements()
             container.reminderScheduler.rescheduleAllFuture()
             WorkScheduler.scheduleAll(this@HabitOSApp)
         }

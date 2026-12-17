@@ -12,6 +12,10 @@ class FocusRepository(private val focusSessionDao: FocusSessionDao) {
 
     fun observeAllSessions(): Flow<List<FocusSessionEntity>> = focusSessionDao.observeAll()
 
+    fun observeCompletedSessionCount(): Flow<Int> = focusSessionDao.observeCompletedSessionCount()
+
+    suspend fun countCompletedSessions(): Int = focusSessionDao.countCompletedSessions()
+
     suspend fun getActiveSession(): FocusSessionEntity? = focusSessionDao.getActiveSession()
 
     suspend fun getSessionById(sessionId: Long): FocusSessionEntity? =

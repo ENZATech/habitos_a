@@ -29,6 +29,10 @@ class RoutineRepository(
     fun observeLogsForDay(epochDay: Long): Flow<List<RoutineLogEntity>> =
         routineDao.observeLogsForDay(epochDay)
 
+    fun observeFinishedLogs(): Flow<List<RoutineLogEntity>> = routineDao.observeFinishedLogs()
+
+    suspend fun countFinishedLogs(): Int = routineDao.countFinishedLogs()
+
     suspend fun getRoutineWithSteps(routineId: Long): RoutineWithSteps? =
         routineDao.getRoutineWithSteps(routineId)?.let { item ->
             item.copy(steps = item.steps.sortedBy { it.sortOrder })

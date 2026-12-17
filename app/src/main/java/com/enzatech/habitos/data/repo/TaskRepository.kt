@@ -29,6 +29,10 @@ class TaskRepository(
     fun observeTasksInRange(startEpochDay: Long, endEpochDay: Long): Flow<List<TaskEntity>> =
         taskDao.observeTasksInRange(startEpochDay, endEpochDay)
 
+    fun observeCompletedTasks(): Flow<List<TaskEntity>> = taskDao.observeCompletedTasks()
+
+    suspend fun countCompletedTasks(): Int = taskDao.countCompletedTasks()
+
     fun observeTask(taskId: Long): Flow<TaskEntity?> = taskDao.observeById(taskId)
 
     suspend fun getTaskById(taskId: Long): TaskEntity? = taskDao.getById(taskId)

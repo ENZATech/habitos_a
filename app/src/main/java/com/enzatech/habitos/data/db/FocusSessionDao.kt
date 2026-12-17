@@ -38,6 +38,12 @@ interface FocusSessionDao {
     @Query("SELECT * FROM focus_sessions ORDER BY startedAtMillis DESC")
     fun observeAll(): Flow<List<FocusSessionEntity>>
 
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE status = 'DONE'")
+    fun observeCompletedSessionCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE status = 'DONE'")
+    suspend fun countCompletedSessions(): Int
+
     @Query("SELECT * FROM focus_sessions ORDER BY id ASC")
     suspend fun getAll(): List<FocusSessionEntity>
 

@@ -1,7 +1,9 @@
 package com.enzatech.habitos.ui.today
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,14 +11,18 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -52,7 +58,12 @@ fun TodayListContent(
         contentPadding = PaddingValues(bottom = HabitOSSpacing.xl),
         verticalArrangement = Arrangement.spacedBy(HabitOSSpacing.sm),
     ) {
-        if (!uiState.isLoading && !uiState.hasAnyTasks) {
+        if (!uiState.isLoading && uiState.isAllDoneForToday) {
+            item(key = "all_done_today") {
+                AllDoneForTodayBanner()
+            }
+        }
+        if (!uiState.isLoading && !uiState.hasAnyTasks && !uiState.isAllDoneForToday) {
             item(key = "empty_today") {
                 EmptyState(
                     icon = Icons.Outlined.Today,
@@ -62,7 +73,7 @@ fun TodayListContent(
                     onAction = onPickBig3FromInbox,
                 )
             }
-        } else {
+        } else if (uiState.hasAnyTasks) {
             if (uiState.big3.isNotEmpty()) {
                 item(key = "header_big3") {
                     SectionTitle(text = stringResource(id = R.string.today_big3_section))
@@ -151,6 +162,41 @@ fun TodayListContent(
                 TodayRoutinesSection(
                     routines = uiState.routinesToday,
                     onRunRoutine = onRunRoutine,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllDoneForTodayBanner() {
+    Surface(
+        shape = HabitOSShapeTokens.Card,
+        color = HabitOSTheme.colors.success.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, HabitOSTheme.colors.success.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(HabitOSSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.CheckCircle,
+                contentDescription = null,
+                tint = HabitOSTheme.colors.success,
+            )
+            Spacer(modifier = Modifier.width(HabitOSSpacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(id = R.string.today_all_done_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = HabitOSTheme.colors.onSurface,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(id = R.string.today_all_done_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = HabitOSTheme.colors.onSurfaceVariant,
                 )
             }
         }

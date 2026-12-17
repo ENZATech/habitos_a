@@ -231,4 +231,34 @@
     <string name="keeps_moving_time_msg">Pinned a time for \"%1$s\"</string>
     <string name="weekly_reset_notif_title">Time for a gentle weekly reset</string>
     <string name="weekly_reset_notif_body">See what you finished and pick your Big 3 for Monday.</string>
+
+    <!-- Gentle rewards & Me tab -->
+    <string name="today_all_done_title">All done for today</string>
+    <string name="today_all_done_body">Rest easy. Every step counted.</string>
+    <string name="rewards_fresh_start">Fresh start. Day 1 is today.</string>
+    <string name="rewards_me_subtitle">Gentle progress at your own pace</string>
+    <string name="rewards_level">Level %1$d</string>
+    <string name="rewards_xp_progress">%1$d / %2$d XP</string>
+    <string name="rewards_total_xp">Total %1$d XP</string>
+    <string name="rewards_xp_bar_cd">Level progress: %1$d of %2$d XP</string>
+    <string name="rewards_streak_title">%1$d-day streak</string>
+    <string name="rewards_streak_empty">Start a gentle streak today</string>
+    <string name="rewards_tokens_pill">%1$d / %2$d freeze</string>
+    <string name="rewards_tokens_hint">Freeze tokens protect your streak silently if you miss a day.</string>
+    <string name="rewards_last_7_days">Last 7 days</string>
+    <string name="rewards_dot_done_cd">%1$s: done</string>
+    <string name="rewards_dot_frozen_cd">%1$s: freeze token used</string>
+    <string name="rewards_dot_empty_cd">%1$s: no activity yet</string>
+    <string name="rewards_achievements_title">Achievements</string>
+    <string name="rewards_achievements_count">%1$d of 5</string>
+    <string name="rewards_ach_first_task_title">First task</string>
+    <string name="rewards_ach_first_task_desc">Complete your first task</string>
+    <string name="rewards_ach_three_focus_title">3 focus sessions</string>
+    <string name="rewards_ach_three_focus_desc">Finish 3 focus timer sessions</string>
+    <string name="rewards_ach_seven_streak_title">7-day streak</string>
+    <string name="rewards_ach_seven_streak_desc">Build a 7-day successful streak</string>
+    <string name="rewards_ach_first_routine_title">First routine finished</string>
+    <string name="rewards_ach_first_routine_desc">Finish every step of a routine</string>
+    <string name="rewards_ach_twenty_tasks_title">20 tasks done</string>
+    <string name="rewards_ach_twenty_tasks_desc">Complete 20 tasks total</string>
 </resources>

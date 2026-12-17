@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enzatech.habitos.R
 import com.enzatech.habitos.data.db.LifeAreaEntity
+import com.enzatech.habitos.data.db.RoutineLogEntity
 import com.enzatech.habitos.data.db.RoutineWithSteps
 import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.data.db.TaskStatus
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -91,6 +93,11 @@ class TodayViewModel(
         .distinctUntilChanged()
         .flatMapLatest { epochDay -> taskRepository.observeTasksForDay(epochDay) }
 
+    private val dayRoutineLogsFlow: Flow<List<RoutineLogEntity>> = timeFlow
+        .map { it.toLocalDate().toEpochDay() }
+        .distinctUntilChanged()
+        .flatMapLatest { epochDay -> routineRepository.observeLogsForDay(epochDay) }
+
     val uiState: StateFlow<TodayUiState> = combine(
         timeFlow,
         dayTasksFlow,
@@ -104,6 +111,7 @@ class TodayViewModel(
         confettiBurstId,
         statsStore.stats,
         recoveryModalState,
+        dayRoutineLogsFlow,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val now = values[0] as LocalDateTime
@@ -122,6 +130,8 @@ class TodayViewModel(
         val burstId = values[9] as Int
         val stats = values[10] as UserStats
         val recovery = values[11] as TodayRecoveryModalState
+        @Suppress("UNCHECKED_CAST")
+        val routineLogs = values[12] as List<RoutineLogEntity>
 
         val todayDate = now.toLocalDate()
         val epochDay = todayDate.toEpochDay()
@@ -154,6 +164,9 @@ class TodayViewModel(
                     totalMinutes = item.steps.sumOf { it.durationMin },
                 )
             }
+        val finishedRoutineIds = routineLogs.filter { it.finished }.map { it.routineId }.toSet()
+        val allRoutinesFinishedToday = routinesToday.isNotEmpty() &&
+            routinesToday.all { it.routine.id in finishedRoutineIds }
 
         TodayUiState(
             epochDay = epochDay,
@@ -178,6 +191,7 @@ class TodayViewModel(
             showKeepsMovingTimePicker = recovery.showKeepsMovingTimePicker,
             smallerStepTask = recovery.smallerStepTask,
             customSmallerStepText = recovery.customSmallerStepText,
+            allRoutinesFinishedToday = allRoutinesFinishedToday,
             isLoading = false,
         )
     }.stateIn(
@@ -200,13 +214,25 @@ class TodayViewModel(
                 val restored = if (task.scheduledEpochDay != null) TaskStatus.PLANNED else TaskStatus.INBOX
                 taskRepository.updateTask(task.copy(status = restored, completedAtMillis = null))
             } else {
+                val beforeStats = statsStore.stats.first()
                 val completed = task.copy(
                     status = TaskStatus.DONE,
                     completedAtMillis = System.currentTimeMillis(),
                 )
                 taskRepository.updateTask(completed)
                 taskCompletionHook.onTaskCompleted(completed)
-                confettiBurstId.update { it + 1 }
+                if (completed.isBig3) {
+                    confettiBurstId.update { it + 1 }
+                }
+                val afterStats = statsStore.stats.first()
+                val today = LocalDate.now().toEpochDay()
+                if (beforeStats.streak == 0 &&
+                    beforeStats.lastSuccessEpochDay != null &&
+                    afterStats.freshStartEpochDay == today &&
+                    afterStats.streak == 1
+                ) {
+                    _events.trySend(TodayEvent.GentleMessage(R.string.rewards_fresh_start))
+                }
             }
         }
     }

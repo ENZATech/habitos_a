@@ -106,6 +106,12 @@ interface TaskDao {
     )
     suspend fun getFuturePlannedTasksWithReminders(fromEpochDay: Long): List<TaskEntity>
 
+    @Query("SELECT * FROM tasks WHERE status = 'DONE'")
+    fun observeCompletedTasks(): Flow<List<TaskEntity>>
+
+    @Query("SELECT COUNT(*) FROM tasks WHERE status = 'DONE'")
+    suspend fun countCompletedTasks(): Int
+
     @Query("SELECT * FROM tasks ORDER BY id ASC")
     suspend fun getAll(): List<TaskEntity>
 
