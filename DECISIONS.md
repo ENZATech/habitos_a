@@ -20,3 +20,11 @@
 - **No-Red Material 3 Error Mapping (`ui/theme/Theme.kt`)**: Material 3 default `lightColorScheme` / `darkColorScheme` maps `error` slots to red. Overrode `error`, `onError`, `errorContainer`, and `onErrorContainer` to warm amber tones (`warning`) in both themes to honour "Never use red anywhere."
 - **Life-Area Chip Text in Dark Mode (`ui/theme/Color.kt`)**: `PLAN.md` Part 6 gives light chip fills and light chip text shades for the 6 seeded life areas and states dark mode uses a light shade. Mapped the 6 seeded accents to their soft light fill tints in dark mode (and dark shades in light mode) on top of the 18%-opacity accent chip background so contrast stays well above 4.5:1.
 - **Me Tab Screen Location (`ui/rewards/MeScreen.kt`)**: Part 4 lists `ui/rewards` and `ui/settings` while Phase 10 hosts Rewards inside the Me tab. Placed `MeScreen` in `ui/rewards/` so Rewards and Settings integrate naturally without creating an extra unreferenced package.
+
+## Phase 2: Data Layer
+
+- **Dependencies (`gradle/libs.versions.toml`)**: Added `ksp = "2.3.16"`, `room = "2.8.5"`, `datastore = "1.3.0"`, and `coroutines = "1.11.0"`.
+- **Room Schema Export (`app/build.gradle.kts`)**: Passed `room.schemaLocation` via `ksp { arg("room.schemaLocation", "$projectDir/schemas") }` rather than adding the Room Gradle plugin to keep the plugin set strictly aligned with `PLAN.md` Part 3.
+- **Life-Area Seeding (`AppDatabase.seedCallback`)**: Seeded the six default areas synchronously inside `RoomDatabase.Callback.onCreate` via `SQLiteDatabase.insert` so initial queries immediately observe seeded areas without coroutine race conditions.
+- **Subtask Hierarchy (`TaskDao`)**: Top-level day/inbox/rollover queries filter `parentTaskId IS NULL`, while subtasks are observed via `observeSubtasks(parentTaskId)`. Deleting a parent task also deletes its direct subtasks (`WHERE id = :taskId OR parentTaskId = :taskId`) without cascading across unrelated queries.
+- **Database Creation on Launch (`HabitOSApp`)**: Triggers a background `Dispatchers.IO` read (`container.areaRepository.getAreas()`) in `Application.onCreate` so SQLite creation and seeding run immediately without blocking the main thread.
