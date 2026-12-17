@@ -9,10 +9,39 @@
     <string name="nav_me">Me</string>
 
     <!-- Phase 1 placeholder subtitles -->
-    <string name="placeholder_today_subtitle">One thing at a time.</string>
     <string name="placeholder_plan_subtitle">See your week clearly.</string>
     <string name="placeholder_routines_subtitle">Gentle daily anchors.</string>
     <string name="placeholder_me_subtitle">Progress, streaks, and settings.</string>
+
+    <!-- Today -->
+    <string name="today_progress_count">%1$d of %2$d done</string>
+    <string name="today_view_list">List</string>
+    <string name="today_view_timeline">Timeline</string>
+    <string name="today_view_list_cd">Switch to list view</string>
+    <string name="today_view_timeline_cd">Switch to timeline view</string>
+    <string name="today_big3_section">Your Big 3</string>
+    <string name="today_now_section">Now</string>
+    <string name="today_next_section">Next</string>
+    <string name="today_later_section">Later (%1$d)</string>
+    <string name="today_later_expand_cd">Show later tasks</string>
+    <string name="today_later_collapse_cd">Hide later tasks</string>
+    <string name="today_routines_section">Routines today</string>
+    <string name="today_start_focus">Start</string>
+    <string name="today_start_focus_cd">Start focus for %1$s</string>
+    <string name="today_run_routine">Run</string>
+    <string name="today_run_routine_cd">Run %1$s routine</string>
+    <string name="today_routine_meta">%1$d steps • %2$d min</string>
+    <string name="today_checkbox_cd">Mark %1$s complete</string>
+    <string name="today_star_cd">Star %1$s as Big 3</string>
+    <string name="today_unstar_cd">Remove %1$s from Big 3</string>
+    <string name="today_empty_headline">Nothing planned yet</string>
+    <string name="today_empty_body">Pick up to three things that matter today.</string>
+    <string name="today_empty_action">Pick your Big 3</string>
+    <string name="today_timeline_unscheduled">Unscheduled time</string>
+    <string name="today_timeline_now_cd">Current time marker</string>
+    <string name="today_timeline_block_cd">%1$s at %2$s for %3$d minutes</string>
+    <string name="today_focus_pending">Focus mode will be wired in the next phase.</string>
+    <string name="today_routine_pending">Routine runner will be wired in a later phase.</string>
 
     <!-- Inbox -->
     <string name="inbox_capture_hint">What\'s on your mind?</string>

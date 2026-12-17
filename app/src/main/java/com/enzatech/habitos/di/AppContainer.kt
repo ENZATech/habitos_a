@@ -9,6 +9,8 @@ import com.enzatech.habitos.data.repo.AreaRepository
 import com.enzatech.habitos.data.repo.FocusRepository
 import com.enzatech.habitos.data.repo.RoutineRepository
 import com.enzatech.habitos.data.repo.TaskRepository
+import com.enzatech.habitos.domain.NoOpTaskCompletionHook
+import com.enzatech.habitos.domain.TaskCompletionHook
 
 /**
  * Manual dependency container owned by [com.enzatech.habitos.HabitOSApp].
@@ -31,4 +33,6 @@ class AppContainer(context: Context) {
 
     val settingsStore: SettingsStore = SettingsStore(appContext)
     val statsStore: StatsStore = StatsStore(appContext)
+
+    val taskCompletionHook: TaskCompletionHook = NoOpTaskCompletionHook
 }

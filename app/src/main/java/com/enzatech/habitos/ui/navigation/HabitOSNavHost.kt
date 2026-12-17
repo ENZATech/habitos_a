@@ -35,21 +35,23 @@ fun HabitOSNavHost(modifier: Modifier = Modifier) {
     val currentDestination = backStackEntry?.destination
     val shouldAnimate = rememberShouldAnimate()
 
+    val navigateToTab: (HabitOSDestination) -> Unit = { destination ->
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = HabitOSTheme.colors.background,
         bottomBar = {
             HabitOSBottomBar(
                 currentDestination = currentDestination,
-                onSelectDestination = { destination ->
-                    navController.navigate(destination.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onSelectDestination = navigateToTab,
             )
         },
     ) { innerPadding ->
@@ -66,7 +68,11 @@ fun HabitOSNavHost(modifier: Modifier = Modifier) {
                 if (shouldAnimate) fadeOut(tween(HabitOSMotion.ShortDurationMs)) else ExitTransition.None
             },
         ) {
-            composable(HabitOSDestination.Today.route) { TodayScreen() }
+            composable(HabitOSDestination.Today.route) {
+                TodayScreen(
+                    onOpenInbox = { navigateToTab(HabitOSDestination.Inbox) },
+                )
+            }
             composable(HabitOSDestination.Inbox.route) { InboxScreen() }
             composable(HabitOSDestination.Plan.route) { PlanScreen() }
             composable(HabitOSDestination.Routines.route) { RoutinesScreen() }

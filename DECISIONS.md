@@ -36,3 +36,10 @@
 - **No-Red Swipe Backgrounds (`InboxTaskRow.kt`)**: Used soft `success` tint for swipe right ("Do today") and soft `warning` tint for swipe left ("Delete") to adhere strictly to "Never use red anywhere."
 - **Task Status Transitions in Editor (`TaskEditorState.kt`)**: Scheduling an uncompleted task sets `status = PLANNED`; clearing its date clears `startMinute` and `isBig3` and returns `status = INBOX`. Picking a start time or starring Big 3 while unscheduled defaults the date to today.
 - **Reusable Task Editor (`ui/components/taskeditor/`)**: Shared state model, reducer, pickers, subtasks editor, and modal sheet built for reuse in Phase 4 (Today) and Phase 5 (Plan).
+
+## Phase 4: Today Screen
+
+- **XP Reward Hook (`domain/XpHook.kt`)**: Added `TaskCompletionHook` interface with `NoOpTaskCompletionHook` in `AppContainer` so Phase 10 can plug in XP and streak awards on task completion without modifying `TodayViewModel`.
+- **Now / Next / Later Selection (`TodaySectionPlanner.kt`)**: `Now` picks the earliest unfinished timed block covering the current minute, falling back to the first unfinished Big 3 task; `Next` picks the earliest upcoming unfinished scheduled block (`startMinute > currentMinuteOfDay`); `Later` holds all remaining non-skipped tasks for today (collapsed by default).
+- **Timeline Unscheduled & Overlap Handling (`TimelineLayoutCalculator.kt`, `DayTimeline.kt`)**: Placed the reusable `06:00–23:00` (`64dp/hr`) timeline in `ui/components/timeline/` with column splitting for overlapping blocks and a top unscheduled-time chip strip so tasks scheduled for today without a start time remain visible and tappable in Timeline mode.
+- **Pending Focus & Routine Launch (`TodayScreen.kt`)**: Tapping Start on a Big 3 card or Run on a Routine card shows a gentle pending-feature snackbar until Phases 6 (`focus/{taskId}`) and 8 (routine runner) wire those destinations.

@@ -1,35 +1,259 @@
 package com.enzatech.habitos.ui.today
 
 import android.content.res.Configuration
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Today
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import com.enzatech.habitos.R
-import com.enzatech.habitos.ui.navigation.TabPlaceholderContent
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.enzatech.habitos.data.db.LifeAreaEntity
+import com.enzatech.habitos.data.db.TaskEntity
+import com.enzatech.habitos.data.db.TaskStatus
+import com.enzatech.habitos.di.habitOSViewModelFactory
+import com.enzatech.habitos.di.rememberAppContainer
+import com.enzatech.habitos.domain.TimelineBlock
+import com.enzatech.habitos.domain.TimelineScheduleLayout
+import com.enzatech.habitos.domain.TodayTaskItem
+import com.enzatech.habitos.ui.components.ConfettiOverlay
+import com.enzatech.habitos.ui.components.taskeditor.TaskEditorAction
+import com.enzatech.habitos.ui.components.taskeditor.TaskEditorSheet
+import com.enzatech.habitos.ui.components.timeline.DayTimeline
+import com.enzatech.habitos.ui.theme.HabitOSSpacing
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 
 @Composable
-fun TodayScreen(modifier: Modifier = Modifier) {
-    TabPlaceholderContent(
-        icon = Icons.Outlined.Today,
-        title = stringResource(id = R.string.nav_today),
-        subtitle = stringResource(id = R.string.placeholder_today_subtitle),
-        isTodayHeadline = true,
+fun TodayScreen(
+    onOpenInbox: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val container = rememberAppContainer()
+    val viewModel: TodayViewModel = viewModel(
+        factory = habitOSViewModelFactory(container) {
+            TodayViewModel(
+                taskRepository = it.taskRepository,
+                areaRepository = it.areaRepository,
+                routineRepository = it.routineRepository,
+                settingsStore = it.settingsStore,
+                taskCompletionHook = it.taskCompletionHook,
+            )
+        },
+    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    LaunchedEffect(viewModel, context) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is TodayEvent.GentleMessage -> {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(
+                        message = context.getString(event.messageRes),
+                        duration = SnackbarDuration.Short,
+                    )
+                }
+            }
+        }
+    }
+
+    TodayScreenContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onViewModeChange = viewModel::setViewMode,
+        onToggleComplete = viewModel::toggleTaskCompletion,
+        onToggleBig3 = viewModel::toggleBig3,
+        onToggleLater = viewModel::toggleLaterExpanded,
+        onStartFocus = { viewModel.onStartFocusPending() },
+        onRunRoutine = { viewModel.onRunRoutinePending() },
+        onTaskClick = viewModel::openTaskEditor,
+        onPickBig3FromInbox = onOpenInbox,
+        onEditorAction = viewModel::onEditorAction,
+        onSaveEditor = viewModel::saveTaskEditor,
+        onDismissEditor = viewModel::dismissTaskEditor,
         modifier = modifier,
     )
+}
+
+@Composable
+fun TodayScreenContent(
+    uiState: TodayUiState,
+    snackbarHostState: SnackbarHostState,
+    onViewModeChange: (TodayViewMode) -> Unit,
+    onToggleComplete: (TaskEntity) -> Unit,
+    onToggleBig3: (TaskEntity) -> Unit,
+    onToggleLater: () -> Unit,
+    onStartFocus: (Long) -> Unit,
+    onRunRoutine: (Long) -> Unit,
+    onTaskClick: (TaskEntity) -> Unit,
+    onPickBig3FromInbox: () -> Unit,
+    onEditorAction: (TaskEditorAction) -> Unit,
+    onSaveEditor: () -> Unit,
+    onDismissEditor: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = HabitOSSpacing.lg),
+            ) {
+                Spacer(modifier = Modifier.height(HabitOSSpacing.lg))
+                TodayHeader(
+                    epochDay = uiState.epochDay,
+                    doneCount = uiState.doneCount,
+                    totalCount = uiState.totalCount,
+                    progress = uiState.progress,
+                    viewMode = uiState.viewMode,
+                    onViewModeChange = onViewModeChange,
+                )
+                Spacer(modifier = Modifier.height(HabitOSSpacing.md))
+                when (uiState.viewMode) {
+                    TodayViewMode.LIST -> TodayListContent(
+                        uiState = uiState,
+                        onToggleComplete = onToggleComplete,
+                        onToggleBig3 = onToggleBig3,
+                        onToggleLater = onToggleLater,
+                        onStartFocus = onStartFocus,
+                        onRunRoutine = onRunRoutine,
+                        onTaskClick = onTaskClick,
+                        onPickBig3FromInbox = onPickBig3FromInbox,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TodayViewMode.TIMELINE -> DayTimeline(
+                        layout = uiState.timelineLayout,
+                        currentMinuteOfDay = uiState.currentMinuteOfDay,
+                        showNowLine = true,
+                        onBlockClick = onTaskClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+        ConfettiOverlay(burstTrigger = uiState.confettiBurstId)
+    }
+
+    uiState.editorState?.let { editor ->
+        TaskEditorSheet(
+            state = editor,
+            areas = uiState.areas,
+            onAction = onEditorAction,
+            onSave = onSaveEditor,
+            onDismiss = onDismissEditor,
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun TodayScreenPreview() {
+private fun TodayScreenListPreview() {
+    val study = LifeAreaEntity(1L, "Study", "#7C9BE8", "study", 0)
+    val task1 = TaskEntity(
+        id = 1L,
+        title = "Finish lab report draft",
+        areaId = 1L,
+        status = TaskStatus.PLANNED,
+        isBig3 = true,
+        scheduledEpochDay = 20_500L,
+        startMinute = 9 * 60,
+        durationMin = 45,
+        createdAtMillis = 1L,
+    )
     HabitOSTheme {
         Surface(color = HabitOSTheme.colors.background) {
-            TodayScreen()
+            TodayScreenContent(
+                uiState = TodayUiState(
+                    epochDay = 20_500L,
+                    currentMinuteOfDay = 9 * 60 + 20,
+                    doneCount = 1,
+                    totalCount = 3,
+                    big3 = listOf(TodayTaskItem(task1, study)),
+                    nowTask = TodayTaskItem(task1, study),
+                    areas = listOf(study),
+                    isLoading = false,
+                ),
+                snackbarHostState = remember { SnackbarHostState() },
+                onViewModeChange = {},
+                onToggleComplete = {},
+                onToggleBig3 = {},
+                onToggleLater = {},
+                onStartFocus = {},
+                onRunRoutine = {},
+                onTaskClick = {},
+                onPickBig3FromInbox = {},
+                onEditorAction = {},
+                onSaveEditor = {},
+                onDismissEditor = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TodayScreenTimelinePreview() {
+    val study = LifeAreaEntity(1L, "Study", "#7C9BE8", "study", 0)
+    val task1 = TaskEntity(
+        id = 1L,
+        title = "Deep focus block",
+        areaId = 1L,
+        status = TaskStatus.PLANNED,
+        scheduledEpochDay = 20_500L,
+        startMinute = 9 * 60,
+        durationMin = 60,
+        createdAtMillis = 1L,
+    )
+    HabitOSTheme {
+        Surface(color = HabitOSTheme.colors.background) {
+            TodayScreenContent(
+                uiState = TodayUiState(
+                    epochDay = 20_500L,
+                    currentMinuteOfDay = 9 * 60 + 30,
+                    viewMode = TodayViewMode.TIMELINE,
+                    totalCount = 1,
+                    timelineLayout = TimelineScheduleLayout(
+                        blocks = listOf(TimelineBlock(task1, study, 540, 600, 0, 1)),
+                        unscheduled = emptyList(),
+                    ),
+                    isLoading = false,
+                ),
+                snackbarHostState = remember { SnackbarHostState() },
+                onViewModeChange = {},
+                onToggleComplete = {},
+                onToggleBig3 = {},
+                onToggleLater = {},
+                onStartFocus = {},
+                onRunRoutine = {},
+                onTaskClick = {},
+                onPickBig3FromInbox = {},
+                onEditorAction = {},
+                onSaveEditor = {},
+                onDismissEditor = {},
+            )
         }
     }
 }
