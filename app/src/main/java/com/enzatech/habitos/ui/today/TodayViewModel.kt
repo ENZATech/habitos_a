@@ -8,10 +8,13 @@ import com.enzatech.habitos.data.db.RoutineWithSteps
 import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.data.db.TaskStatus
 import com.enzatech.habitos.data.prefs.SettingsStore
+import com.enzatech.habitos.data.prefs.StatsStore
 import com.enzatech.habitos.data.prefs.UserSettings
+import com.enzatech.habitos.data.prefs.UserStats
 import com.enzatech.habitos.data.repo.AreaRepository
 import com.enzatech.habitos.data.repo.RoutineRepository
 import com.enzatech.habitos.data.repo.TaskRepository
+import com.enzatech.habitos.domain.BadDayPlanner
 import com.enzatech.habitos.domain.RoutineScheduleHelper
 import com.enzatech.habitos.domain.TaskCompletionHook
 import com.enzatech.habitos.domain.TimelineLayoutCalculator
@@ -39,8 +42,16 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+private data class TodayRecoveryModalState(
+    val showBadDayConfirmSheet: Boolean = false,
+    val keepsMovingTask: TaskEntity? = null,
+    val showKeepsMovingTimePicker: Boolean = false,
+    val smallerStepTask: TaskEntity? = null,
+    val customSmallerStepText: String = "",
+)
+
 /**
- * ViewModel for the Today screen: Big 3, Now/Next/Later, Timeline, and task completion.
+ * ViewModel for the Today screen: Big 3, Now/Next/Later, Timeline, and recovery tools.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel(
@@ -48,6 +59,7 @@ class TodayViewModel(
     private val areaRepository: AreaRepository,
     private val routineRepository: RoutineRepository,
     private val settingsStore: SettingsStore,
+    private val statsStore: StatsStore,
     private val taskCompletionHook: TaskCompletionHook,
     private val onReminderTaskSaved: () -> Unit = {},
 ) : ViewModel() {
@@ -55,6 +67,7 @@ class TodayViewModel(
     private val isLaterExpanded = MutableStateFlow(false)
     private val editorState = MutableStateFlow<TaskEditorUiState?>(null)
     private val confettiBurstId = MutableStateFlow(0)
+    private val recoveryModalState = MutableStateFlow(TodayRecoveryModalState())
 
     private val _events = Channel<TodayEvent>(Channel.BUFFERED)
     val events: Flow<TodayEvent> = _events.receiveAsFlow()
@@ -89,6 +102,8 @@ class TodayViewModel(
         isLaterExpanded,
         editorState,
         confettiBurstId,
+        statsStore.stats,
+        recoveryModalState,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val now = values[0] as LocalDateTime
@@ -105,19 +120,32 @@ class TodayViewModel(
         val laterExpanded = values[7] as Boolean
         val editor = values[8] as TaskEditorUiState?
         val burstId = values[9] as Int
+        val stats = values[10] as UserStats
+        val recovery = values[11] as TodayRecoveryModalState
 
         val todayDate = now.toLocalDate()
         val epochDay = todayDate.toEpochDay()
         val minuteOfDay = now.hour * 60 + now.minute
         val areaById = areas.associateBy { it.id }
+        val isBadDay = stats.badDayEpochDay == epochDay
 
-        val visibleTasks = dayTasks.filter { it.status != TaskStatus.SKIPPED }
+        val baseVisible = dayTasks.filter { it.status != TaskStatus.SKIPPED }
+        val visibleTasks = if (isBadDay) {
+            val doneIds = baseVisible.filter { it.status == TaskStatus.DONE }.map { it.id }.toSet()
+            val keptIds = BadDayPlanner.partitionForBadDay(baseVisible).kept.map { it.id }.toSet()
+            baseVisible.filter { it.id in doneIds || it.id in keptIds }
+        } else {
+            baseVisible
+        }
         val doneCount = visibleTasks.count { it.status == TaskStatus.DONE }
         val sections = TodaySectionPlanner.plan(visibleTasks, areaById, subtaskCounts, minuteOfDay)
         val timeline = TimelineLayoutCalculator.compute(visibleTasks, areaById, subtaskCounts)
 
         val routinesToday = routines
-            .filter { RoutineScheduleHelper.isScheduledOn(it.routine.daysMask, todayDate) }
+            .filter { item ->
+                RoutineScheduleHelper.isScheduledOn(item.routine.daysMask, todayDate) &&
+                    (!isBadDay || item.routine.isEssential)
+            }
             .map { item ->
                 TodayRoutineItem(
                     routine = item.routine,
@@ -144,6 +172,12 @@ class TodayViewModel(
             bufferMultiplier = settings.bufferMultiplier,
             editorState = editor,
             confettiBurstId = burstId,
+            isBadDay = isBadDay,
+            showBadDayConfirmSheet = recovery.showBadDayConfirmSheet,
+            keepsMovingTask = recovery.keepsMovingTask,
+            showKeepsMovingTimePicker = recovery.showKeepsMovingTimePicker,
+            smallerStepTask = recovery.smallerStepTask,
+            customSmallerStepText = recovery.customSmallerStepText,
             isLoading = false,
         )
     }.stateIn(
@@ -256,6 +290,141 @@ class TodayViewModel(
                 onReminderTaskSaved()
             }
             editorState.value = null
+        }
+    }
+
+    fun openBadDaySheet() {
+        recoveryModalState.update { it.copy(showBadDayConfirmSheet = true) }
+    }
+
+    fun dismissBadDaySheet() {
+        recoveryModalState.update { it.copy(showBadDayConfirmSheet = false) }
+    }
+
+    fun confirmBadDayMode() {
+        recoveryModalState.update { it.copy(showBadDayConfirmSheet = false) }
+        viewModelScope.launch {
+            val today = LocalDate.now().toEpochDay()
+            val todayTasks = taskRepository.getTasksForDay(today)
+            val partition = BadDayPlanner.partitionForBadDay(todayTasks)
+            partition.movedToTomorrow.forEach { task ->
+                taskRepository.updateTask(
+                    task.copy(
+                        scheduledEpochDay = today + 1L,
+                        isBig3 = false,
+                    ),
+                )
+            }
+            statsStore.setBadDayEpochDay(today)
+        }
+    }
+
+    fun turnOffBadDayMode() {
+        viewModelScope.launch {
+            statsStore.setBadDayEpochDay(null)
+        }
+    }
+
+    fun openKeepsMovingSheet(task: TaskEntity) {
+        recoveryModalState.update {
+            it.copy(keepsMovingTask = task, showKeepsMovingTimePicker = false)
+        }
+    }
+
+    fun dismissKeepsMovingSheet() {
+        recoveryModalState.update {
+            it.copy(keepsMovingTask = null, showKeepsMovingTimePicker = false)
+        }
+    }
+
+    fun openKeepsMovingSmallerStep() {
+        recoveryModalState.update {
+            it.copy(
+                smallerStepTask = it.keepsMovingTask,
+                keepsMovingTask = null,
+                customSmallerStepText = "",
+            )
+        }
+    }
+
+    fun dismissSmallerStepSheet() {
+        recoveryModalState.update {
+            it.copy(smallerStepTask = null, customSmallerStepText = "")
+        }
+    }
+
+    fun onCustomSmallerStepChanged(text: String) {
+        recoveryModalState.update { it.copy(customSmallerStepText = text) }
+    }
+
+    fun confirmSmallerStep(title: String, durationMin: Int) {
+        val trimmed = title.trim()
+        val parent = recoveryModalState.value.smallerStepTask ?: return
+        if (trimmed.isEmpty()) return
+        recoveryModalState.update {
+            it.copy(smallerStepTask = null, customSmallerStepText = "")
+        }
+        viewModelScope.launch {
+            val today = LocalDate.now().toEpochDay()
+            val subtask = TaskEntity(
+                title = trimmed,
+                areaId = parent.areaId,
+                status = TaskStatus.PLANNED,
+                scheduledEpochDay = parent.scheduledEpochDay ?: today,
+                durationMin = durationMin.coerceIn(2, 5),
+                parentTaskId = parent.parentTaskId ?: parent.id,
+                reminderEnabled = false,
+                createdAtMillis = System.currentTimeMillis(),
+            )
+            val newId = taskRepository.addTask(subtask)
+            _events.trySend(TodayEvent.LaunchFocus(newId))
+        }
+    }
+
+    fun openKeepsMovingTimePicker() {
+        recoveryModalState.update {
+            if (it.keepsMovingTask == null) it else it.copy(showKeepsMovingTimePicker = true)
+        }
+    }
+
+    fun dismissKeepsMovingTimePicker() {
+        recoveryModalState.update {
+            it.copy(showKeepsMovingTimePicker = false, keepsMovingTask = null)
+        }
+    }
+
+    fun confirmKeepsMovingTime(minuteOfDay: Int) {
+        val task = recoveryModalState.value.keepsMovingTask ?: return
+        recoveryModalState.update {
+            it.copy(showKeepsMovingTimePicker = false, keepsMovingTask = null)
+        }
+        viewModelScope.launch {
+            val today = LocalDate.now().toEpochDay()
+            val updated = task.copy(
+                scheduledEpochDay = today,
+                startMinute = minuteOfDay.coerceIn(0, 23 * 60 + 59),
+                status = TaskStatus.PLANNED,
+            )
+            taskRepository.updateTask(updated)
+            if (updated.reminderEnabled) {
+                onReminderTaskSaved()
+            }
+            _events.trySend(
+                TodayEvent.GentleFormattedMessage(R.string.keeps_moving_time_msg, task.title),
+            )
+        }
+    }
+
+    fun dropKeepsMovingTask() {
+        val task = recoveryModalState.value.keepsMovingTask ?: return
+        recoveryModalState.update {
+            it.copy(keepsMovingTask = null, showKeepsMovingTimePicker = false)
+        }
+        viewModelScope.launch {
+            taskRepository.updateTask(task.copy(status = TaskStatus.SKIPPED, isBig3 = false))
+            _events.trySend(
+                TodayEvent.GentleFormattedMessage(R.string.keeps_moving_dropped_msg, task.title),
+            )
         }
     }
 }

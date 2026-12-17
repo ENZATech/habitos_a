@@ -51,7 +51,10 @@ import com.enzatech.habitos.ui.theme.HabitOSSpacing
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 
 @Composable
-fun PlanScreen(modifier: Modifier = Modifier) {
+fun PlanScreen(
+    modifier: Modifier = Modifier,
+    onOpenWeeklyReset: () -> Unit = {},
+) {
     val container = rememberAppContainer()
     val viewModel: PlanViewModel = viewModel(
         factory = habitOSViewModelFactory(container) {
@@ -110,6 +113,7 @@ fun PlanScreen(modifier: Modifier = Modifier) {
         onEditorAction = viewModel::onEditorAction,
         onSaveEditor = viewModel::saveTaskEditor,
         onDismissEditor = viewModel::dismissTaskEditor,
+        onOpenWeeklyReset = onOpenWeeklyReset,
         modifier = modifier,
     )
 }
@@ -131,6 +135,7 @@ fun PlanScreenContent(
     onSaveEditor: () -> Unit,
     onDismissEditor: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenWeeklyReset: () -> Unit = {},
 ) {
     val scheduleFabCd = stringResource(id = R.string.plan_schedule_fab_cd)
 
@@ -172,6 +177,7 @@ fun PlanScreenContent(
                 onSelectDay = onSelectDay,
                 onWeekOffsetChanged = onWeekOffsetChanged,
                 onJumpToToday = onJumpToToday,
+                onOpenWeeklyReset = onOpenWeeklyReset,
             )
             Spacer(modifier = Modifier.height(HabitOSSpacing.md))
             DayTimeline(

@@ -32,10 +32,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.enzatech.habitos.R
 import com.enzatech.habitos.domain.NextFreeSlotFinder
 import com.enzatech.habitos.domain.TaskDurationHelper
+import com.enzatech.habitos.ui.components.AreaChip
 import com.enzatech.habitos.ui.theme.HabitOSShapeTokens
 import com.enzatech.habitos.ui.theme.HabitOSSpacing
 import com.enzatech.habitos.ui.theme.HabitOSTheme
@@ -60,6 +62,7 @@ fun PlanWeekStrip(
     onWeekOffsetChanged: (Int) -> Unit,
     onJumpToToday: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenWeeklyReset: () -> Unit = {},
 ) {
     val todayWeekStart = remember(todayEpochDay) {
         NextFreeSlotFinder.weekStartEpochDay(todayEpochDay)
@@ -88,6 +91,7 @@ fun PlanWeekStrip(
         WeekStripHeader(
             monthTitle = monthTitle,
             showTodayChip = selectedEpochDay != todayEpochDay,
+            onOpenWeeklyReset = onOpenWeeklyReset,
             onJumpToToday = {
                 onJumpToToday()
                 coroutineScope.launch {
@@ -120,17 +124,27 @@ fun PlanWeekStrip(
 private fun WeekStripHeader(
     monthTitle: String,
     showTodayChip: Boolean,
+    onOpenWeeklyReset: () -> Unit,
     onJumpToToday: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(HabitOSSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = monthTitle,
             style = MaterialTheme.typography.titleLarge,
             color = HabitOSTheme.colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        AreaChip(
+            label = stringResource(id = R.string.weekly_reset_button),
+            accentColor = HabitOSTheme.colors.onSurfaceVariant,
+            onClick = onOpenWeeklyReset,
+            contentDescription = stringResource(id = R.string.weekly_reset_button_cd),
         )
         if (showTodayChip) {
             val todayCd = stringResource(id = R.string.plan_today_chip_cd)

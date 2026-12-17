@@ -34,7 +34,9 @@ import com.enzatech.habitos.domain.TodayTaskItem
 import com.enzatech.habitos.ui.components.ConfettiOverlay
 import com.enzatech.habitos.ui.components.taskeditor.TaskEditorAction
 import com.enzatech.habitos.ui.components.taskeditor.TaskEditorSheet
+import com.enzatech.habitos.ui.components.taskeditor.TaskTimePickerDialog
 import com.enzatech.habitos.ui.components.timeline.DayTimeline
+import com.enzatech.habitos.ui.focus.FocusStuckSheet
 import com.enzatech.habitos.ui.theme.HabitOSSpacing
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 
@@ -53,6 +55,7 @@ fun TodayScreen(
                 areaRepository = it.areaRepository,
                 routineRepository = it.routineRepository,
                 settingsStore = it.settingsStore,
+                statsStore = it.statsStore,
                 taskCompletionHook = it.taskCompletionHook,
                 onReminderTaskSaved = it::requestNotificationPermissionIfNeeded,
             )
@@ -72,6 +75,14 @@ fun TodayScreen(
                         duration = SnackbarDuration.Short,
                     )
                 }
+                is TodayEvent.GentleFormattedMessage -> {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(
+                        message = context.getString(event.messageRes, event.arg),
+                        duration = SnackbarDuration.Short,
+                    )
+                }
+                is TodayEvent.LaunchFocus -> onStartFocus(event.taskId)
             }
         }
     }
@@ -90,6 +101,20 @@ fun TodayScreen(
         onEditorAction = viewModel::onEditorAction,
         onSaveEditor = viewModel::saveTaskEditor,
         onDismissEditor = viewModel::dismissTaskEditor,
+        onRoughDayClick = viewModel::openBadDaySheet,
+        onConfirmBadDay = viewModel::confirmBadDayMode,
+        onDismissBadDaySheet = viewModel::dismissBadDaySheet,
+        onTurnOffBadDay = viewModel::turnOffBadDayMode,
+        onKeepsMovingClick = viewModel::openKeepsMovingSheet,
+        onDismissKeepsMoving = viewModel::dismissKeepsMovingSheet,
+        onMakeSmaller = viewModel::openKeepsMovingSmallerStep,
+        onPickFixedTime = viewModel::openKeepsMovingTimePicker,
+        onDropTask = viewModel::dropKeepsMovingTask,
+        onTimePicked = viewModel::confirmKeepsMovingTime,
+        onDismissTimePicker = viewModel::dismissKeepsMovingTimePicker,
+        onCustomSmallerStepChanged = viewModel::onCustomSmallerStepChanged,
+        onPickSmallerStep = viewModel::confirmSmallerStep,
+        onDismissSmallerStep = viewModel::dismissSmallerStepSheet,
         modifier = modifier,
     )
 }
@@ -110,6 +135,20 @@ fun TodayScreenContent(
     onSaveEditor: () -> Unit,
     onDismissEditor: () -> Unit,
     modifier: Modifier = Modifier,
+    onRoughDayClick: () -> Unit = {},
+    onConfirmBadDay: () -> Unit = {},
+    onDismissBadDaySheet: () -> Unit = {},
+    onTurnOffBadDay: () -> Unit = {},
+    onKeepsMovingClick: (TaskEntity) -> Unit = {},
+    onDismissKeepsMoving: () -> Unit = {},
+    onMakeSmaller: () -> Unit = {},
+    onPickFixedTime: () -> Unit = {},
+    onDropTask: () -> Unit = {},
+    onTimePicked: (Int) -> Unit = {},
+    onDismissTimePicker: () -> Unit = {},
+    onCustomSmallerStepChanged: (String) -> Unit = {},
+    onPickSmallerStep: (String, Int) -> Unit = { _, _ -> },
+    onDismissSmallerStep: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -132,6 +171,9 @@ fun TodayScreenContent(
                     progress = uiState.progress,
                     viewMode = uiState.viewMode,
                     onViewModeChange = onViewModeChange,
+                    isBadDay = uiState.isBadDay,
+                    onRoughDayClick = onRoughDayClick,
+                    onTurnOffBadDay = onTurnOffBadDay,
                 )
                 Spacer(modifier = Modifier.height(HabitOSSpacing.md))
                 when (uiState.viewMode) {
@@ -144,6 +186,7 @@ fun TodayScreenContent(
                         onRunRoutine = onRunRoutine,
                         onTaskClick = onTaskClick,
                         onPickBig3FromInbox = onPickBig3FromInbox,
+                        onKeepsMovingClick = onKeepsMovingClick,
                         modifier = Modifier.weight(1f),
                     )
                     TodayViewMode.TIMELINE -> DayTimeline(
@@ -166,6 +209,72 @@ fun TodayScreenContent(
             onAction = onEditorAction,
             onSave = onSaveEditor,
             onDismiss = onDismissEditor,
+        )
+    }
+
+    TodayRecoveryDialogsHost(
+        uiState = uiState,
+        onConfirmBadDay = onConfirmBadDay,
+        onDismissBadDaySheet = onDismissBadDaySheet,
+        onMakeSmaller = onMakeSmaller,
+        onPickFixedTime = onPickFixedTime,
+        onDropTask = onDropTask,
+        onDismissKeepsMoving = onDismissKeepsMoving,
+        onTimePicked = onTimePicked,
+        onDismissTimePicker = onDismissTimePicker,
+        onCustomSmallerStepChanged = onCustomSmallerStepChanged,
+        onPickSmallerStep = onPickSmallerStep,
+        onDismissSmallerStep = onDismissSmallerStep,
+    )
+}
+
+@Composable
+private fun TodayRecoveryDialogsHost(
+    uiState: TodayUiState,
+    onConfirmBadDay: () -> Unit,
+    onDismissBadDaySheet: () -> Unit,
+    onMakeSmaller: () -> Unit,
+    onPickFixedTime: () -> Unit,
+    onDropTask: () -> Unit,
+    onDismissKeepsMoving: () -> Unit,
+    onTimePicked: (Int) -> Unit,
+    onDismissTimePicker: () -> Unit,
+    onCustomSmallerStepChanged: (String) -> Unit,
+    onPickSmallerStep: (String, Int) -> Unit,
+    onDismissSmallerStep: () -> Unit,
+) {
+    if (uiState.showBadDayConfirmSheet) {
+        BadDayConfirmSheet(
+            onConfirm = onConfirmBadDay,
+            onDismiss = onDismissBadDaySheet,
+        )
+    }
+
+    val movingTask = uiState.keepsMovingTask
+    if (movingTask != null && !uiState.showKeepsMovingTimePicker) {
+        KeepsMovingSheet(
+            taskTitle = movingTask.title,
+            onMakeSmaller = onMakeSmaller,
+            onPickFixedTime = onPickFixedTime,
+            onDropTask = onDropTask,
+            onDismiss = onDismissKeepsMoving,
+        )
+    }
+
+    if (movingTask != null && uiState.showKeepsMovingTimePicker) {
+        TaskTimePickerDialog(
+            initialMinute = movingTask.startMinute ?: uiState.currentMinuteOfDay,
+            onConfirm = onTimePicked,
+            onDismiss = onDismissTimePicker,
+        )
+    }
+
+    if (uiState.smallerStepTask != null) {
+        FocusStuckSheet(
+            customText = uiState.customSmallerStepText,
+            onCustomTextChanged = onCustomSmallerStepChanged,
+            onPickSuggestion = onPickSmallerStep,
+            onDismiss = onDismissSmallerStep,
         )
     }
 }

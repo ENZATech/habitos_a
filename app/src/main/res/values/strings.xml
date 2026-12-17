@@ -194,4 +194,41 @@
     <string name="routines_run_complete_done">Done</string>
     <string name="reminder_routine_title">Time for %1$s</string>
     <string name="reminder_routine_body">%1$d steps • %2$d min</string>
+
+    <!-- Recovery tools -->
+    <string name="keeps_moving_chip">Keeps moving</string>
+    <string name="keeps_moving_cd">Task keeps moving, open options</string>
+    <string name="keeps_moving_title">This task keeps moving</string>
+    <string name="keeps_moving_subtitle">No rush. Pick what makes it easiest right now.</string>
+    <string name="keeps_moving_smaller">Make it smaller</string>
+    <string name="keeps_moving_smaller_desc">Break off a 2 to 5 minute starting step</string>
+    <string name="keeps_moving_pick_time">Pick a fixed time</string>
+    <string name="keeps_moving_pick_time_desc">Give it an anchor slot today</string>
+    <string name="keeps_moving_drop">Drop it</string>
+    <string name="keeps_moving_drop_desc">Let it go quietly without guilt</string>
+    <string name="keeps_moving_dropped_msg">Dropped \"%1$s\" quietly</string>
+    <string name="bad_day_chip">Rough day?</string>
+    <string name="bad_day_chip_cd">Switch to gentle bad day mode</string>
+    <string name="bad_day_sheet_title">Keep only the essentials today?</string>
+    <string name="bad_day_sheet_body">We will keep up to 3 top tasks and essential routines today, and move the rest gently to tomorrow.</string>
+    <string name="bad_day_sheet_confirm">Keep essentials</string>
+    <string name="bad_day_banner">Gentle day on. Finishing one thing counts.</string>
+    <string name="weekly_reset_button">Weekly reset</string>
+    <string name="weekly_reset_button_cd">Open weekly reset</string>
+    <string name="weekly_reset_title">Weekly reset</string>
+    <string name="weekly_reset_back_cd">Close weekly reset</string>
+    <string name="weekly_reset_done_count">This week: %1$d done</string>
+    <string name="weekly_reset_done_subtitle">Every completed step counts, big or small.</string>
+    <string name="weekly_reset_open_title">Still open from this week</string>
+    <string name="weekly_reset_open_empty">All caught up — nothing left open from this week.</string>
+    <string name="weekly_reset_keep">Keep for next week</string>
+    <string name="weekly_reset_drop">Drop</string>
+    <string name="weekly_reset_monday_title">Pick your Big 3 for Monday</string>
+    <string name="weekly_reset_monday_empty">Keep tasks above or schedule on Plan to choose Monday\'s Big 3.</string>
+    <string name="weekly_reset_done_btn">Done</string>
+    <string name="bad_day_turn_off">Show all</string>
+    <string name="bad_day_turn_off_cd">Turn off gentle day mode and show all tasks</string>
+    <string name="keeps_moving_time_msg">Pinned a time for \"%1$s\"</string>
+    <string name="weekly_reset_notif_title">Time for a gentle weekly reset</string>
+    <string name="weekly_reset_notif_body">See what you finished and pick your Big 3 for Monday.</string>
 </resources>

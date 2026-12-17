@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.enzatech.habitos.R
+import com.enzatech.habitos.ui.components.AreaChip
 import com.enzatech.habitos.ui.components.SoftProgressBar
 import com.enzatech.habitos.ui.theme.HabitOSShapeTokens
 import com.enzatech.habitos.ui.theme.HabitOSSpacing
@@ -44,6 +46,9 @@ fun TodayHeader(
     viewMode: TodayViewMode,
     onViewModeChange: (TodayViewMode) -> Unit,
     modifier: Modifier = Modifier,
+    isBadDay: Boolean = false,
+    onRoughDayClick: () -> Unit = {},
+    onTurnOffBadDay: () -> Unit = {},
 ) {
     val date = remember(epochDay) { LocalDate.ofEpochDay(epochDay) }
     val weekdayText = remember(date) {
@@ -77,17 +82,77 @@ fun TodayHeader(
                 onViewModeChange = onViewModeChange,
             )
         }
-        Spacer(modifier = Modifier.height(HabitOSSpacing.md))
-        Text(
-            text = progressText,
-            style = MaterialTheme.typography.labelLarge,
-            color = HabitOSTheme.colors.onSurfaceVariant,
-        )
+        Spacer(modifier = Modifier.height(HabitOSSpacing.sm))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = progressText,
+                style = MaterialTheme.typography.labelLarge,
+                color = HabitOSTheme.colors.onSurfaceVariant,
+            )
+            if (!isBadDay) {
+                AreaChip(
+                    label = stringResource(id = R.string.bad_day_chip),
+                    accentColor = HabitOSTheme.colors.onSurfaceVariant,
+                    onClick = onRoughDayClick,
+                    contentDescription = stringResource(id = R.string.bad_day_chip_cd),
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(HabitOSSpacing.xs))
         SoftProgressBar(
             progress = progress,
             contentDescription = progressText,
         )
+        if (isBadDay) {
+            Spacer(modifier = Modifier.height(HabitOSSpacing.sm))
+            GentleDayBanner(onTurnOff = onTurnOffBadDay)
+        }
+    }
+}
+
+@Composable
+private fun GentleDayBanner(
+    onTurnOff: () -> Unit,
+) {
+    val turnOffCd = stringResource(id = R.string.bad_day_turn_off_cd)
+    Surface(
+        shape = HabitOSShapeTokens.Chip,
+        color = HabitOSTheme.colors.warning.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, HabitOSTheme.colors.warning.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = HabitOSSpacing.md, end = HabitOSSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(id = R.string.bad_day_banner),
+                style = MaterialTheme.typography.bodyMedium,
+                color = HabitOSTheme.colors.onSurface,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = HabitOSSpacing.sm),
+            )
+            TextButton(
+                onClick = onTurnOff,
+                modifier = Modifier
+                    .defaultMinSize(minHeight = 48.dp)
+                    .semantics { this.contentDescription = turnOffCd },
+            ) {
+                Text(
+                    text = stringResource(id = R.string.bad_day_turn_off),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = HabitOSTheme.colors.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class MainActivity : ComponentActivity() {
     private val pendingFocusTaskId = MutableStateFlow<Long?>(null)
     private val pendingRoutineRunId = MutableStateFlow<Long?>(null)
+    private val pendingOpenWeeklyReset = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,12 +27,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             val focusTaskId by pendingFocusTaskId.collectAsStateWithLifecycle()
             val routineRunId by pendingRoutineRunId.collectAsStateWithLifecycle()
+            val openWeeklyReset by pendingOpenWeeklyReset.collectAsStateWithLifecycle()
             HabitOSTheme {
                 HabitOSNavHost(
                     pendingFocusTaskId = focusTaskId,
                     onFocusDeepLinkHandled = { pendingFocusTaskId.value = null },
                     pendingRoutineRunId = routineRunId,
                     onRoutineDeepLinkHandled = { pendingRoutineRunId.value = null },
+                    pendingOpenWeeklyReset = openWeeklyReset,
+                    onWeeklyResetDeepLinkHandled = { pendingOpenWeeklyReset.value = false },
                 )
             }
         }
@@ -60,11 +64,16 @@ class MainActivity : ComponentActivity() {
             pendingRoutineRunId.value = routineRunId
             intent.removeExtra(EXTRA_ROUTINE_RUN_ID)
         }
+        if (intent.getBooleanExtra(EXTRA_OPEN_WEEKLY_RESET, false)) {
+            pendingOpenWeeklyReset.value = true
+            intent.removeExtra(EXTRA_OPEN_WEEKLY_RESET)
+        }
     }
 
     companion object {
         const val EXTRA_FOCUS_TASK_ID = "extra_focus_task_id"
         const val EXTRA_ROUTINE_RUN_ID = "extra_routine_run_id"
+        const val EXTRA_OPEN_WEEKLY_RESET = "extra_open_weekly_reset"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
     }
 }

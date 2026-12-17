@@ -45,6 +45,7 @@ fun TodayListContent(
     onTaskClick: (TaskEntity) -> Unit,
     onPickBig3FromInbox: () -> Unit,
     modifier: Modifier = Modifier,
+    onKeepsMovingClick: (TaskEntity) -> Unit = {},
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -75,6 +76,7 @@ fun TodayListContent(
                         onToggleBig3 = onToggleBig3,
                         onStartFocus = onStartFocus,
                         onClick = onTaskClick,
+                        onKeepsMovingClick = onKeepsMovingClick,
                     )
                 }
             }
@@ -93,6 +95,7 @@ fun TodayListContent(
                         onToggleBig3 = onToggleBig3,
                         onStartFocus = onStartFocus,
                         onClick = onTaskClick,
+                        onKeepsMovingClick = onKeepsMovingClick,
                     )
                 }
             }
@@ -111,6 +114,7 @@ fun TodayListContent(
                         onToggleBig3 = onToggleBig3,
                         onStartFocus = onStartFocus,
                         onClick = onTaskClick,
+                        onKeepsMovingClick = onKeepsMovingClick,
                     )
                 }
             }
@@ -134,6 +138,7 @@ fun TodayListContent(
                             onToggleBig3 = onToggleBig3,
                             onStartFocus = onStartFocus,
                             onClick = onTaskClick,
+                            onKeepsMovingClick = onKeepsMovingClick,
                         )
                     }
                 }

@@ -55,6 +55,7 @@ fun TodayTaskCard(
     onStartFocus: (Long) -> Unit,
     onClick: (TaskEntity) -> Unit,
     modifier: Modifier = Modifier,
+    onKeepsMovingClick: (TaskEntity) -> Unit = {},
 ) {
     val task = item.task
     val isDone = task.status == TaskStatus.DONE
@@ -96,7 +97,11 @@ fun TodayTaskCard(
                     },
                 )
                 Spacer(modifier = Modifier.height(HabitOSSpacing.xs))
-                TodayTaskMetaRow(item = item)
+                TodayTaskMetaRow(
+                    item = item,
+                    isDone = isDone,
+                    onKeepsMovingClick = onKeepsMovingClick,
+                )
             }
             TodayTaskActions(
                 task = task,
@@ -112,7 +117,11 @@ fun TodayTaskCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TodayTaskMetaRow(item: TodayTaskItem) {
+private fun TodayTaskMetaRow(
+    item: TodayTaskItem,
+    isDone: Boolean,
+    onKeepsMovingClick: (TaskEntity) -> Unit,
+) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(HabitOSSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(HabitOSSpacing.xs),
@@ -121,6 +130,7 @@ private fun TodayTaskMetaRow(item: TodayTaskItem) {
             AreaChip(
                 label = area.name,
                 accentColor = parseHexColor(area.colorHex, HabitOSTheme.colors.primary),
+                modifier = Modifier.align(Alignment.CenterVertically),
             )
         }
         Text(
@@ -134,6 +144,15 @@ private fun TodayTaskMetaRow(item: TodayTaskItem) {
                 text = TaskDurationHelper.formatMinuteOfDay(minute),
                 style = MaterialTheme.typography.labelMedium,
                 color = HabitOSTheme.colors.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
+        }
+        if (item.task.rolledOverCount >= 3 && !isDone) {
+            AreaChip(
+                label = stringResource(id = R.string.keeps_moving_chip),
+                accentColor = HabitOSTheme.colors.warning,
+                onClick = { onKeepsMovingClick(item.task) },
+                contentDescription = stringResource(id = R.string.keeps_moving_cd),
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
         }

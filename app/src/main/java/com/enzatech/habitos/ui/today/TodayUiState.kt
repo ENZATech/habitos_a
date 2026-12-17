@@ -3,6 +3,7 @@ package com.enzatech.habitos.ui.today
 import androidx.annotation.StringRes
 import com.enzatech.habitos.data.db.LifeAreaEntity
 import com.enzatech.habitos.data.db.RoutineEntity
+import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.domain.TimelineScheduleLayout
 import com.enzatech.habitos.domain.TodayTaskItem
 import com.enzatech.habitos.ui.components.taskeditor.TaskEditorUiState
@@ -37,6 +38,12 @@ data class TodayUiState(
     val bufferMultiplier: Float = 1.5f,
     val editorState: TaskEditorUiState? = null,
     val confettiBurstId: Int = 0,
+    val isBadDay: Boolean = false,
+    val showBadDayConfirmSheet: Boolean = false,
+    val keepsMovingTask: TaskEntity? = null,
+    val showKeepsMovingTimePicker: Boolean = false,
+    val smallerStepTask: TaskEntity? = null,
+    val customSmallerStepText: String = "",
     val isLoading: Boolean = true,
 ) {
     val progress: Float
@@ -48,4 +55,9 @@ data class TodayUiState(
 
 sealed interface TodayEvent {
     data class GentleMessage(@param:StringRes val messageRes: Int) : TodayEvent
+    data class GentleFormattedMessage(
+        @param:StringRes val messageRes: Int,
+        val arg: String,
+    ) : TodayEvent
+    data class LaunchFocus(val taskId: Long) : TodayEvent
 }

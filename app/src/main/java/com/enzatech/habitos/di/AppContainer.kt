@@ -13,6 +13,7 @@ import com.enzatech.habitos.domain.FocusCompletionHook
 import com.enzatech.habitos.domain.NoOpFocusCompletionHook
 import com.enzatech.habitos.domain.NoOpRoutineCompletionHook
 import com.enzatech.habitos.domain.NoOpTaskCompletionHook
+import com.enzatech.habitos.domain.RolloverUseCase
 import com.enzatech.habitos.domain.RoutineCompletionHook
 import com.enzatech.habitos.domain.TaskCompletionHook
 import com.enzatech.habitos.notifications.ReminderScheduler
@@ -56,6 +57,8 @@ class AppContainer(context: Context) {
         onRoutineDeleted = { reminderScheduler.cancelForRoutine(it) },
     )
     val focusRepository: FocusRepository = FocusRepository(database.focusSessionDao())
+
+    val rolloverUseCase: RolloverUseCase = RolloverUseCase(taskRepository)
 
     val taskCompletionHook: TaskCompletionHook = NoOpTaskCompletionHook
     val focusCompletionHook: FocusCompletionHook = NoOpFocusCompletionHook

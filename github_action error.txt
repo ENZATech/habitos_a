@@ -20,16 +20,17 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugResources
+
 > Task :app:kspDebugKotlin
+w: [ksp] /home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/data/db/AppDatabase.kt:13: Schema export directory was not provided to the annotation processor so Room cannot export the schema. You can either provide `room.schemaLocation` annotation processor argument by applying the Room Gradle plugin (id 'androidx.room') OR set exportSchema to false.
 
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:198:21 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Activity?'.
 > Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/habitos_a/habitos_a/app/src/main/java/com/enzatech/habitos/notifications/BootReceiver.kt:36:20 Unresolved reference 'ACTION_TIME_SET'.
 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797519512355.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797520710128.json
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-19 actionable tasks: 19 executed
 Execution failed for task ':app:compileDebugKotlin'.
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
    > Compilation error. See log for more details
@@ -51,6 +52,7 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:com
 	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
 	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+19 actionable tasks: 19 executed
 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)

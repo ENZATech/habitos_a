@@ -23,6 +23,7 @@ import com.enzatech.habitos.ui.components.NotificationPermissionHost
 import com.enzatech.habitos.ui.focus.FocusScreen
 import com.enzatech.habitos.ui.inbox.InboxScreen
 import com.enzatech.habitos.ui.plan.PlanScreen
+import com.enzatech.habitos.ui.recovery.WeeklyResetScreen
 import com.enzatech.habitos.ui.rewards.MeScreen
 import com.enzatech.habitos.ui.routines.RoutineRunScreen
 import com.enzatech.habitos.ui.routines.RoutinesScreen
@@ -33,6 +34,7 @@ import com.enzatech.habitos.ui.today.TodayScreen
 
 const val FOCUS_ROUTE_PATTERN = "focus/{taskId}"
 const val ROUTINE_RUN_ROUTE_PATTERN = "routine_run/{routineId}"
+const val WEEKLY_RESET_ROUTE = "weekly_reset"
 
 fun focusRoute(taskId: Long): String = "focus/$taskId"
 
@@ -47,6 +49,8 @@ fun HabitOSNavHost(
     onFocusDeepLinkHandled: () -> Unit = {},
     pendingRoutineRunId: Long? = null,
     onRoutineDeepLinkHandled: () -> Unit = {},
+    pendingOpenWeeklyReset: Boolean = false,
+    onWeeklyResetDeepLinkHandled: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
@@ -56,6 +60,7 @@ fun HabitOSNavHost(
     val showBottomBar = currentDestination?.route !in setOf(
         FOCUS_ROUTE_PATTERN,
         ROUTINE_RUN_ROUTE_PATTERN,
+        WEEKLY_RESET_ROUTE,
     )
 
     LaunchedEffect(pendingFocusTaskId) {
@@ -72,6 +77,14 @@ fun HabitOSNavHost(
             launchSingleTop = true
         }
         onRoutineDeepLinkHandled()
+    }
+
+    LaunchedEffect(pendingOpenWeeklyReset) {
+        if (!pendingOpenWeeklyReset) return@LaunchedEffect
+        navController.navigate(WEEKLY_RESET_ROUTE) {
+            launchSingleTop = true
+        }
+        onWeeklyResetDeepLinkHandled()
     }
 
     val navigateToTab: (HabitOSDestination) -> Unit = { destination ->
@@ -117,7 +130,15 @@ fun HabitOSNavHost(
                 )
             }
             composable(HabitOSDestination.Inbox.route) { InboxScreen() }
-            composable(HabitOSDestination.Plan.route) { PlanScreen() }
+            composable(HabitOSDestination.Plan.route) {
+                PlanScreen(
+                    onOpenWeeklyReset = {
+                        navController.navigate(WEEKLY_RESET_ROUTE) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
             composable(HabitOSDestination.Routines.route) {
                 RoutinesScreen(
                     onRunRoutine = { routineId -> navController.navigate(routineRunRoute(routineId)) },
@@ -146,6 +167,11 @@ fun HabitOSNavHost(
                 val routineId = entry.arguments?.getLong("routineId") ?: 0L
                 RoutineRunScreen(
                     routineId = routineId,
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
+            composable(route = WEEKLY_RESET_ROUTE) {
+                WeeklyResetScreen(
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
