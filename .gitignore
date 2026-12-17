@@ -1,0 +1,24 @@
+# Gradle and build outputs
+.gradle/
+build/
+app/build/
+
+# IDE and local machine files
+.idea/
+*.iml
+local.properties
+.DS_Store
+Thumbs.db
+
+# Android Studio / profiling
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys (keep the shared fixed debug.keystore tracked; never commit release keys)
+*.jks
+*.keystore
+!app/debug.keystore
+
+# Keep the Gradle wrapper jar tracked
+!gradle/wrapper/gradle-wrapper.jar
