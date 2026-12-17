@@ -57,7 +57,7 @@ fun InboxCaptureBar(
     modifier: Modifier = Modifier,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
-    val submitAndKeepImeOpen = {
+    val submitAndKeepImeOpen: () -> Unit = {
         onSubmit()
         focusRequester.requestFocus()
         keyboardController?.show()
