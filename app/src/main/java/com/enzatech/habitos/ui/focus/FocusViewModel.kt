@@ -12,6 +12,7 @@ import com.enzatech.habitos.data.repo.TaskRepository
 import com.enzatech.habitos.domain.FocusCompletionHook
 import com.enzatech.habitos.domain.FocusTimerCalculator
 import com.enzatech.habitos.domain.TaskCompletionHook
+import com.enzatech.habitos.notifications.ReminderScheduler
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,7 @@ class FocusViewModel(
     private val focusRepository: FocusRepository,
     private val taskCompletionHook: TaskCompletionHook,
     private val focusCompletionHook: FocusCompletionHook,
+    private val reminderScheduler: ReminderScheduler,
 ) : ViewModel() {
     private companion object {
         const val KEY_ACTIVE_SESSION_ID = "activeSessionId"
@@ -149,6 +151,11 @@ class FocusViewModel(
         savedStateHandle[KEY_IS_BREAK] = false
         isBreakFlow.value = false
         currentSession.value = persisted
+        reminderScheduler.scheduleFocusFinishAlarm(
+            taskId = persisted.taskId,
+            triggerAtMillis = persisted.endAtMillis,
+            plannedMin = persisted.plannedMin,
+        )
     }
 
     private suspend fun attachRestoredSession(session: FocusSessionEntity, now: Long) {
@@ -161,6 +168,13 @@ class FocusViewModel(
             currentSession.value = done
         } else {
             currentSession.value = session
+            if (session.status == FocusStatus.RUNNING) {
+                reminderScheduler.scheduleFocusFinishAlarm(
+                    taskId = session.taskId,
+                    triggerAtMillis = session.endAtMillis,
+                    plannedMin = session.plannedMin,
+                )
+            }
         }
     }
 
@@ -192,6 +206,15 @@ class FocusViewModel(
                 }
                 focusRepository.updateSession(updated)
                 currentSession.value = updated
+                if (updated.status == FocusStatus.RUNNING) {
+                    reminderScheduler.scheduleFocusFinishAlarm(
+                        taskId = updated.taskId,
+                        triggerAtMillis = updated.endAtMillis,
+                        plannedMin = updated.plannedMin,
+                    )
+                } else {
+                    reminderScheduler.cancelFocusFinishAlarm()
+                }
             }
         }
     }
@@ -206,6 +229,13 @@ class FocusViewModel(
                 if (updated != session) {
                     focusRepository.updateSession(updated)
                     currentSession.value = updated
+                    if (updated.status == FocusStatus.RUNNING) {
+                        reminderScheduler.scheduleFocusFinishAlarm(
+                            taskId = updated.taskId,
+                            triggerAtMillis = updated.endAtMillis,
+                            plannedMin = updated.plannedMin,
+                        )
+                    }
                 }
             }
         }
@@ -214,6 +244,7 @@ class FocusViewModel(
     fun markDone() {
         viewModelScope.launch {
             sessionMutex.withLock {
+                reminderScheduler.cancelFocusFinishAlarm()
                 val session = currentSession.value
                 if (session != null && session.status != FocusStatus.DONE) {
                     val doneSession = session.copy(status = FocusStatus.DONE)
@@ -257,6 +288,7 @@ class FocusViewModel(
 
         viewModelScope.launch {
             val newTaskId = sessionMutex.withLock {
+                reminderScheduler.cancelFocusFinishAlarm()
                 val session = currentSession.value
                 if (session != null &&
                     (session.status == FocusStatus.RUNNING || session.status == FocusStatus.PAUSED)
@@ -299,6 +331,11 @@ class FocusViewModel(
                 savedStateHandle[KEY_IS_BREAK] = true
                 isBreakFlow.value = true
                 currentSession.value = breakSession.copy(id = newId)
+                reminderScheduler.scheduleFocusFinishAlarm(
+                    taskId = null,
+                    triggerAtMillis = breakSession.endAtMillis,
+                    plannedMin = 5,
+                )
             }
         }
     }

@@ -13,6 +13,10 @@ import com.enzatech.habitos.domain.FocusCompletionHook
 import com.enzatech.habitos.domain.NoOpFocusCompletionHook
 import com.enzatech.habitos.domain.NoOpTaskCompletionHook
 import com.enzatech.habitos.domain.TaskCompletionHook
+import com.enzatech.habitos.notifications.ReminderScheduler
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 /**
  * Manual dependency container owned by [com.enzatech.habitos.HabitOSApp].
@@ -28,14 +32,31 @@ class AppContainer(context: Context) {
         .addCallback(AppDatabase.seedCallback())
         .build()
 
-    val areaRepository: AreaRepository = AreaRepository(database.lifeAreaDao())
-    val taskRepository: TaskRepository = TaskRepository(database.taskDao())
-    val routineRepository: RoutineRepository = RoutineRepository(database.routineDao())
-    val focusRepository: FocusRepository = FocusRepository(database.focusSessionDao())
-
     val settingsStore: SettingsStore = SettingsStore(appContext)
     val statsStore: StatsStore = StatsStore(appContext)
 
+    val reminderScheduler: ReminderScheduler = ReminderScheduler(
+        context = appContext,
+        taskDao = database.taskDao(),
+        settingsStore = settingsStore,
+    )
+
+    val areaRepository: AreaRepository = AreaRepository(database.lifeAreaDao())
+    val taskRepository: TaskRepository = TaskRepository(
+        taskDao = database.taskDao(),
+        onTaskChanged = { reminderScheduler.scheduleFor(it) },
+        onTaskDeleted = { reminderScheduler.cancelFor(it) },
+    )
+    val routineRepository: RoutineRepository = RoutineRepository(database.routineDao())
+    val focusRepository: FocusRepository = FocusRepository(database.focusSessionDao())
+
     val taskCompletionHook: TaskCompletionHook = NoOpTaskCompletionHook
     val focusCompletionHook: FocusCompletionHook = NoOpFocusCompletionHook
+
+    private val _notificationPermissionRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val notificationPermissionRequests: Flow<Unit> = _notificationPermissionRequests.asSharedFlow()
+
+    fun requestNotificationPermissionIfNeeded() {
+        _notificationPermissionRequests.tryEmit(Unit)
+    }
 }

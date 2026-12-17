@@ -43,6 +43,7 @@ class PlanViewModel(
     private val taskRepository: TaskRepository,
     private val areaRepository: AreaRepository,
     private val settingsStore: SettingsStore,
+    private val onReminderTaskSaved: () -> Unit = {},
 ) : ViewModel() {
     private val selectedEpochDay = MutableStateFlow(LocalDate.now().toEpochDay())
     private val editorState = MutableStateFlow<TaskEditorUiState?>(null)
@@ -224,6 +225,9 @@ class PlanViewModel(
                 subtasksToSave = payload.subtasksToSave,
                 subtaskIdsToDelete = payload.subtaskIdsToDelete,
             )
+            if (payload.task.reminderEnabled) {
+                onReminderTaskSaved()
+            }
             editorState.value = null
         }
     }

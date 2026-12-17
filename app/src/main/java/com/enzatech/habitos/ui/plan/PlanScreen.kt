@@ -59,6 +59,7 @@ fun PlanScreen(modifier: Modifier = Modifier) {
                 taskRepository = it.taskRepository,
                 areaRepository = it.areaRepository,
                 settingsStore = it.settingsStore,
+                onReminderTaskSaved = it::requestNotificationPermissionIfNeeded,
             )
         },
     )

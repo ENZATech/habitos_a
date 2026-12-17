@@ -62,6 +62,7 @@ fun FocusScreen(
                 focusRepository = appContainer.focusRepository,
                 taskCompletionHook = appContainer.taskCompletionHook,
                 focusCompletionHook = appContainer.focusCompletionHook,
+                reminderScheduler = appContainer.reminderScheduler,
             )
         },
     )

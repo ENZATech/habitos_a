@@ -31,6 +31,7 @@ class InboxViewModel(
     private val taskRepository: TaskRepository,
     private val areaRepository: AreaRepository,
     private val settingsStore: SettingsStore,
+    private val onReminderTaskSaved: () -> Unit = {},
 ) : ViewModel() {
     private data class DeletedSnapshot(
         val task: TaskEntity,
@@ -207,6 +208,9 @@ class InboxViewModel(
                 subtasksToSave = payload.subtasksToSave,
                 subtaskIdsToDelete = payload.subtaskIdsToDelete,
             )
+            if (payload.task.reminderEnabled) {
+                onReminderTaskSaved()
+            }
             editorState.value = null
         }
     }

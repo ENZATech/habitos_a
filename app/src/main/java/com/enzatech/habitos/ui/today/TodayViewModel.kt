@@ -49,6 +49,7 @@ class TodayViewModel(
     private val routineRepository: RoutineRepository,
     private val settingsStore: SettingsStore,
     private val taskCompletionHook: TaskCompletionHook,
+    private val onReminderTaskSaved: () -> Unit = {},
 ) : ViewModel() {
     private val viewMode = MutableStateFlow(TodayViewMode.LIST)
     private val isLaterExpanded = MutableStateFlow(false)
@@ -251,6 +252,9 @@ class TodayViewModel(
                 subtasksToSave = payload.subtasksToSave,
                 subtaskIdsToDelete = payload.subtaskIdsToDelete,
             )
+            if (payload.task.reminderEnabled) {
+                onReminderTaskSaved()
+            }
             editorState.value = null
         }
     }

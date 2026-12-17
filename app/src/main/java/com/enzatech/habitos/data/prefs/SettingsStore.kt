@@ -36,6 +36,7 @@ data class UserSettings(
     val bufferMultiplier: Float = 1.5f,
     val reminderLeadMin: Int = 10,
     val onboardingDone: Boolean = false,
+    val reminderPermissionAsked: Boolean = false,
 )
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -52,6 +53,7 @@ class SettingsStore(private val context: Context) {
         val bufferMultiplier = floatPreferencesKey("bufferMultiplier")
         val reminderLeadMin = intPreferencesKey("reminderLeadMin")
         val onboardingDone = booleanPreferencesKey("onboardingDone")
+        val reminderPermissionAsked = booleanPreferencesKey("reminderPermissionAsked")
     }
 
     val settings: Flow<UserSettings> = context.settingsDataStore.data
@@ -73,6 +75,7 @@ class SettingsStore(private val context: Context) {
                 bufferMultiplier = prefs[Keys.bufferMultiplier] ?: 1.5f,
                 reminderLeadMin = prefs[Keys.reminderLeadMin] ?: 10,
                 onboardingDone = prefs[Keys.onboardingDone] ?: false,
+                reminderPermissionAsked = prefs[Keys.reminderPermissionAsked] ?: false,
             )
         }
 
@@ -94,6 +97,10 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setOnboardingDone(done: Boolean) {
         context.settingsDataStore.edit { it[Keys.onboardingDone] = done }
+    }
+
+    suspend fun setReminderPermissionAsked(asked: Boolean) {
+        context.settingsDataStore.edit { it[Keys.reminderPermissionAsked] = asked }
     }
 
     suspend fun restoreAll(userSettings: UserSettings) {

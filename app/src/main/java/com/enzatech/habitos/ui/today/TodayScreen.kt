@@ -53,6 +53,7 @@ fun TodayScreen(
                 routineRepository = it.routineRepository,
                 settingsStore = it.settingsStore,
                 taskCompletionHook = it.taskCompletionHook,
+                onReminderTaskSaved = it::requestNotificationPermissionIfNeeded,
             )
         },
     )

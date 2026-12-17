@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -18,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.enzatech.habitos.ui.components.NotificationPermissionHost
 import com.enzatech.habitos.ui.focus.FocusScreen
 import com.enzatech.habitos.ui.inbox.InboxScreen
 import com.enzatech.habitos.ui.plan.PlanScreen
@@ -36,12 +38,24 @@ fun focusRoute(taskId: Long): String = "focus/$taskId"
  * Root navigation container hosting the 5 main HabitOS tabs and full-screen routes.
  */
 @Composable
-fun HabitOSNavHost(modifier: Modifier = Modifier) {
+fun HabitOSNavHost(
+    pendingFocusTaskId: Long? = null,
+    onFocusDeepLinkHandled: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val shouldAnimate = rememberShouldAnimate()
     val showBottomBar = currentDestination?.route != FOCUS_ROUTE_PATTERN
+
+    LaunchedEffect(pendingFocusTaskId) {
+        val taskId = pendingFocusTaskId ?: return@LaunchedEffect
+        navController.navigate(focusRoute(taskId)) {
+            launchSingleTop = true
+        }
+        onFocusDeepLinkHandled()
+    }
 
     val navigateToTab: (HabitOSDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
@@ -105,4 +119,6 @@ fun HabitOSNavHost(modifier: Modifier = Modifier) {
             }
         }
     }
+
+    NotificationPermissionHost()
 }

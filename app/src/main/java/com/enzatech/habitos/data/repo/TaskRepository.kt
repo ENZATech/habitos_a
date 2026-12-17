@@ -5,7 +5,11 @@ import com.enzatech.habitos.data.db.TaskEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class TaskRepository(private val taskDao: TaskDao) {
+class TaskRepository(
+    private val taskDao: TaskDao,
+    private val onTaskChanged: suspend (TaskEntity) -> Unit = {},
+    private val onTaskDeleted: suspend (Long) -> Unit = {},
+) {
     fun observeTasksForDay(epochDay: Long): Flow<List<TaskEntity>> =
         taskDao.observeTasksForDay(epochDay)
 
@@ -47,18 +51,46 @@ class TaskRepository(private val taskDao: TaskDao) {
     suspend fun countBig3ForDay(epochDay: Long, excludeTaskId: Long = 0L): Int =
         taskDao.countBig3ForDay(epochDay, excludeTaskId)
 
-    suspend fun addTask(task: TaskEntity): Long = taskDao.insert(task)
+    suspend fun addTask(task: TaskEntity): Long {
+        val id = taskDao.insert(task)
+        val saved = task.copy(id = id)
+        if (saved.parentTaskId == null) {
+            onTaskChanged(saved)
+        }
+        return id
+    }
 
-    suspend fun updateTask(task: TaskEntity) = taskDao.update(task)
+    suspend fun updateTask(task: TaskEntity) {
+        taskDao.update(task)
+        if (task.parentTaskId == null) {
+            onTaskChanged(task)
+        }
+    }
 
-    suspend fun deleteTask(taskId: Long) = taskDao.deleteById(taskId)
+    suspend fun deleteTask(taskId: Long) {
+        taskDao.deleteById(taskId)
+        onTaskDeleted(taskId)
+    }
 
-    suspend fun restoreTask(task: TaskEntity, subtasks: List<TaskEntity> = emptyList()): Long =
-        taskDao.restoreTaskWithSubtasks(task, subtasks)
+    suspend fun restoreTask(task: TaskEntity, subtasks: List<TaskEntity> = emptyList()): Long {
+        val id = taskDao.restoreTaskWithSubtasks(task, subtasks)
+        val restored = task.copy(id = id)
+        if (restored.parentTaskId == null) {
+            onTaskChanged(restored)
+        }
+        return id
+    }
 
     suspend fun saveTaskWithSubtasks(
         task: TaskEntity,
         subtasksToSave: List<TaskEntity>,
         subtaskIdsToDelete: List<Long>,
-    ): Long = taskDao.saveTaskWithSubtasks(task, subtasksToSave, subtaskIdsToDelete)
+    ): Long {
+        val parentId = taskDao.saveTaskWithSubtasks(task, subtasksToSave, subtaskIdsToDelete)
+        val saved = task.copy(id = parentId)
+        if (saved.parentTaskId == null) {
+            onTaskChanged(saved)
+        }
+        return parentId
+    }
 }

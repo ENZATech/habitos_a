@@ -41,6 +41,16 @@ interface FocusSessionDao {
     @Query("SELECT * FROM focus_sessions ORDER BY id ASC")
     suspend fun getAll(): List<FocusSessionEntity>
 
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM focus_sessions
+            WHERE taskId = :taskId AND startedAtMillis >= :sinceMillis
+        )
+        """,
+    )
+    suspend fun hasSessionForTaskSince(taskId: Long, sinceMillis: Long): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(session: FocusSessionEntity): Long
 

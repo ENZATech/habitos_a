@@ -57,3 +57,11 @@
 - **Reusable Timer Ring (`FocusTimerRing.kt`)**: Built in `ui/components/` so Phase 8 Routine runner can reuse the exact `12dp` primary-on-track Canvas ring.
 - **Done vs. Finish Screen (`FocusViewModel.kt`)**: Pressing `Done` mid-timer marks both the task (triggering `TaskCompletionHook`) and session `DONE` and navigates back; letting the timer reach `00:00` transitions the session to `DONE`, invokes `FocusCompletionHook`, and shows `'Nice. X minutes done.'` with `'Take a 5-minute break'` and `'Next task'`.
 - **Stuck? Make it smaller (`FocusStuckSheet.kt`)**: Selecting a built-in suggestion (`2` or `5` min) or typing a custom step (`3` min) marks the active session `ABANDONED`, inserts a subtask linked to the root parent task, and navigates into focus on the new subtask.
+
+## Phase 7: Reminders and Notifications
+
+- **Automatic Reminder Sync (`TaskRepository.kt`, `AppContainer.kt`)**: Wired `onTaskChanged` / `onTaskDeleted` callbacks in `TaskRepository` to `ReminderScheduler` so every task creation, edit, reschedule, completion, or deletion updates `AlarmManager` consistently without circular dependencies.
+- **Lead & Wrap-Up Edge Cases (`ReminderTimes.kt`)**: `LEAD` is skipped if `reminderLeadMin + travelMin == 0` so it never duplicates `START`, and `WRAP_UP` (`end - 10 min`) is omitted when `durationMin <= 10`.
+- **Nudge Check (`ReminderReceiver.kt`)**: Before posting a `NUDGE`, verifies the task is still `PLANNED` and checks `FocusSessionDao.hasSessionForTaskSince` from midnight of the current day so starting focus suppresses the nudge.
+- **Focus Finish Notification (`ReminderScheduler.kt`, `FocusViewModel.kt`)**: Scheduled a `focus`-channel alarm at `endAtMillis` on start/resume/`+5 min` and cancelled it on pause, Done, or smaller-step switch so focus completion alerts fire even when the app is backgrounded.
+- **Notification Permission Rationale (`NotificationPermissionHost.kt`)**: Hosted once at `HabitOSNavHost` and triggered via `AppContainer` the first time any task with `reminderEnabled = true` is saved on API 33+.

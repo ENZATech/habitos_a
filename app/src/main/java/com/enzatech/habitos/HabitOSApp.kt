@@ -2,6 +2,7 @@ package com.enzatech.habitos
 
 import android.app.Application
 import com.enzatech.habitos.di.AppContainer
+import com.enzatech.habitos.notifications.Channels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,10 +19,12 @@ class HabitOSApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Channels.ensureCreated(this)
         container = AppContainer(this)
-        // Ensure database creation and initial life-area seeding run on launch off the main thread.
+        // Ensure database creation, life-area seeding, and reminder rescheduling run off the main thread.
         appScope.launch {
             container.areaRepository.getAreas()
+            container.reminderScheduler.rescheduleAllFuture()
         }
     }
 }

@@ -82,6 +82,29 @@
     <string name="focus_stuck_custom_cd">Start 3-minute focus on custom step</string>
     <string name="focus_default_title">Focus</string>
 
+    <!-- Notifications & Reminders -->
+    <string name="channel_reminders_name">Task reminders</string>
+    <string name="channel_reminders_desc">Lead, start, nudge, and wrap-up reminders for scheduled tasks.</string>
+    <string name="channel_focus_name">Focus timer</string>
+    <string name="channel_focus_desc">Alerts when a focus session completes.</string>
+    <string name="channel_summary_name">Weekly summary</string>
+    <string name="channel_summary_desc">Gentle weekly reset summary notifications.</string>
+    <string name="reminder_title_lead">Starting soon: %1$s</string>
+    <string name="reminder_title_start">Time to start: %1$s</string>
+    <string name="reminder_title_nudge">Still on for %1$s? Start small.</string>
+    <string name="reminder_title_wrap_up">Wrap up soon</string>
+    <string name="reminder_body_wrap_up">%1$s ends in about 10 minutes.</string>
+    <string name="reminder_body_duration">%1$d min planned</string>
+    <string name="reminder_action_start">Start</string>
+    <string name="reminder_action_snooze">Snooze 5 min</string>
+    <string name="reminder_action_skip">Skip</string>
+    <string name="reminder_focus_done_title">Nice. %1$d minutes done.</string>
+    <string name="reminder_focus_done_body">Tap to take a 5-minute break or pick your next task.</string>
+    <string name="notif_permission_title">Allow reminders?</string>
+    <string name="notif_permission_body">HabitOS uses local notifications so gentle reminders arrive on time.</string>
+    <string name="notif_permission_allow">Allow</string>
+    <string name="notif_permission_not_now">Not now</string>
+
     <!-- Inbox -->
     <string name="inbox_capture_hint">What\'s on your mind?</string>
     <string name="inbox_mic_cd">Voice capture</string>
