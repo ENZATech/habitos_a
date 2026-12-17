@@ -9,13 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import com.enzatech.habitos.data.prefs.AccentKey
 
 // Error slots intentionally reuse warm amber (never red, per Part 6).
 private fun habitOSLightColorScheme(primary: Color = LightPrimary): ColorScheme = lightColorScheme(
     primary = primary,
     onPrimary = LightOnPrimary,
-    primaryContainer = Color(0xFFE1E5FA),
-    onPrimaryContainer = Color(0xFF1A256E),
+    primaryContainer = if (primary == LightPrimary) Color(0xFFE1E5FA) else primary.copy(alpha = 0.16f),
+    onPrimaryContainer = if (primary == LightPrimary) Color(0xFF1A256E) else LightOnSurface,
     secondary = LightSuccess,
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = AreaPalette.HealthLightFill,
@@ -46,8 +47,8 @@ private fun habitOSLightColorScheme(primary: Color = LightPrimary): ColorScheme 
 private fun habitOSDarkColorScheme(primary: Color = DarkPrimary): ColorScheme = darkColorScheme(
     primary = primary,
     onPrimary = DarkOnPrimary,
-    primaryContainer = Color(0xFF2A346E),
-    onPrimaryContainer = Color(0xFFE1E5FA),
+    primaryContainer = if (primary == DarkPrimary) Color(0xFF2A346E) else primary.copy(alpha = 0.22f),
+    onPrimaryContainer = if (primary == DarkPrimary) Color(0xFFE1E5FA) else DarkOnSurface,
     secondary = DarkSuccess,
     onSecondary = DarkOnPrimary,
     secondaryContainer = Color(0xFF1E4A38),
@@ -85,9 +86,10 @@ object HabitOSTheme {
 @Composable
 fun HabitOSTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    accentKey: AccentKey = AccentKey.INDIGO,
     content: @Composable () -> Unit,
 ) {
-    val habitOSColors = if (darkTheme) DarkHabitOSColors else LightHabitOSColors
+    val habitOSColors = habitOSColorsFor(darkTheme = darkTheme, accentKey = accentKey)
     val colorScheme = if (darkTheme) {
         habitOSDarkColorScheme(habitOSColors.primary)
     } else {

@@ -110,6 +110,7 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.bufferMultiplier] = userSettings.bufferMultiplier
             prefs[Keys.reminderLeadMin] = userSettings.reminderLeadMin
             prefs[Keys.onboardingDone] = userSettings.onboardingDone
+            prefs[Keys.reminderPermissionAsked] = userSettings.reminderPermissionAsked
         }
     }
 }

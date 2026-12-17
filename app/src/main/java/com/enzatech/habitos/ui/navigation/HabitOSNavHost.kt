@@ -27,6 +27,7 @@ import com.enzatech.habitos.ui.recovery.WeeklyResetScreen
 import com.enzatech.habitos.ui.rewards.MeScreen
 import com.enzatech.habitos.ui.routines.RoutineRunScreen
 import com.enzatech.habitos.ui.routines.RoutinesScreen
+import com.enzatech.habitos.ui.settings.SettingsScreen
 import com.enzatech.habitos.ui.theme.HabitOSMotion
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 import com.enzatech.habitos.ui.theme.rememberShouldAnimate
@@ -35,6 +36,7 @@ import com.enzatech.habitos.ui.today.TodayScreen
 const val FOCUS_ROUTE_PATTERN = "focus/{taskId}"
 const val ROUTINE_RUN_ROUTE_PATTERN = "routine_run/{routineId}"
 const val WEEKLY_RESET_ROUTE = "weekly_reset"
+const val SETTINGS_ROUTE = "settings"
 
 fun focusRoute(taskId: Long): String = "focus/$taskId"
 
@@ -61,6 +63,7 @@ fun HabitOSNavHost(
         FOCUS_ROUTE_PATTERN,
         ROUTINE_RUN_ROUTE_PATTERN,
         WEEKLY_RESET_ROUTE,
+        SETTINGS_ROUTE,
     )
 
     LaunchedEffect(pendingFocusTaskId) {
@@ -144,7 +147,15 @@ fun HabitOSNavHost(
                     onRunRoutine = { routineId -> navController.navigate(routineRunRoute(routineId)) },
                 )
             }
-            composable(HabitOSDestination.Me.route) { MeScreen() }
+            composable(HabitOSDestination.Me.route) {
+                MeScreen(
+                    onOpenSettings = {
+                        navController.navigate(SETTINGS_ROUTE) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
             composable(
                 route = FOCUS_ROUTE_PATTERN,
                 arguments = listOf(navArgument("taskId") { type = NavType.LongType }),
@@ -172,6 +183,11 @@ fun HabitOSNavHost(
             }
             composable(route = WEEKLY_RESET_ROUTE) {
                 WeeklyResetScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
+            composable(route = SETTINGS_ROUTE) {
+                SettingsScreen(
                     onNavigateBack = { navController.popBackStack() },
                 )
             }

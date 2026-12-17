@@ -4,10 +4,15 @@ import android.app.NotificationManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.enzatech.habitos.data.prefs.ThemeMode
+import com.enzatech.habitos.data.prefs.UserSettings
 import com.enzatech.habitos.ui.navigation.HabitOSNavHost
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,11 +29,32 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleNotificationIntent(intent)
+        val settingsFlow = (application as HabitOSApp).container.settingsStore.settings
         setContent {
             val focusTaskId by pendingFocusTaskId.collectAsStateWithLifecycle()
             val routineRunId by pendingRoutineRunId.collectAsStateWithLifecycle()
             val openWeeklyReset by pendingOpenWeeklyReset.collectAsStateWithLifecycle()
-            HabitOSTheme {
+            val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = UserSettings())
+            val darkTheme = when (settings.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            LaunchedEffect(darkTheme) {
+                val barStyle = if (darkTheme) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT,
+                    )
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            }
+            HabitOSTheme(
+                darkTheme = darkTheme,
+                accentKey = settings.accentKey,
+            ) {
                 HabitOSNavHost(
                     pendingFocusTaskId = focusTaskId,
                     onFocusDeepLinkHandled = { pendingFocusTaskId.value = null },

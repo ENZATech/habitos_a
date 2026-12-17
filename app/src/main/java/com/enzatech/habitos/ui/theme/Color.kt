@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.enzatech.habitos.data.prefs.AccentKey
 
 // Light palette tokens (Part 6)
 val LightBackground = Color(0xFFF6F4EF)
@@ -106,6 +107,30 @@ val DarkHabitOSColors = HabitOSColors(
     track = DarkTrack,
     isDark = true,
 )
+
+object AccentPresets {
+    fun primary(key: AccentKey, isDark: Boolean): Color = when (key) {
+        AccentKey.INDIGO -> if (isDark) DarkPrimary else LightPrimary
+        AccentKey.TEAL -> if (isDark) Color(0xFF67C7C1) else Color(0xFF1B7D78)
+        AccentKey.ROSE -> if (isDark) Color(0xFFF090AE) else Color(0xFFB8456A)
+        AccentKey.AMBER -> if (isDark) DarkWarning else Color(0xFF9C650D)
+        AccentKey.SAGE -> if (isDark) DarkSuccess else Color(0xFF2D7D5C)
+        AccentKey.SLATE -> if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+    }
+
+    fun onPrimary(isDark: Boolean): Color = if (isDark) DarkOnPrimary else LightOnPrimary
+}
+
+fun habitOSColorsFor(
+    darkTheme: Boolean,
+    accentKey: AccentKey = AccentKey.INDIGO,
+): HabitOSColors {
+    val base = if (darkTheme) DarkHabitOSColors else LightHabitOSColors
+    return base.copy(
+        primary = AccentPresets.primary(accentKey, isDark = darkTheme),
+        onPrimary = AccentPresets.onPrimary(isDark = darkTheme),
+    )
+}
 
 val LocalHabitOSColors = staticCompositionLocalOf { LightHabitOSColors }
 

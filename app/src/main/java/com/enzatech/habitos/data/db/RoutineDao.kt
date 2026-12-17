@@ -49,6 +49,9 @@ interface RoutineDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRoutine(routine: RoutineEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRoutines(routines: List<RoutineEntity>)
+
     @Update
     suspend fun updateRoutine(routine: RoutineEntity)
 
@@ -69,6 +72,9 @@ interface RoutineDao {
 
     @Query("DELETE FROM routines")
     suspend fun deleteAllRoutines()
+
+    @Query("DELETE FROM routine_steps")
+    suspend fun deleteAllSteps()
 
     @Query("DELETE FROM routine_logs")
     suspend fun deleteAllLogs()

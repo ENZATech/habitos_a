@@ -2,6 +2,7 @@ package com.enzatech.habitos.di
 
 import android.content.Context
 import androidx.room.Room
+import com.enzatech.habitos.data.backup.BackupManager
 import com.enzatech.habitos.data.db.AppDatabase
 import com.enzatech.habitos.data.prefs.SettingsStore
 import com.enzatech.habitos.data.prefs.StatsStore
@@ -68,6 +69,13 @@ class AppContainer(context: Context) {
     val taskCompletionHook: TaskCompletionHook = rewardsCoordinator
     val focusCompletionHook: FocusCompletionHook = rewardsCoordinator
     val routineCompletionHook: RoutineCompletionHook = rewardsCoordinator
+
+    val backupManager: BackupManager = BackupManager(
+        database = database,
+        settingsStore = settingsStore,
+        statsStore = statsStore,
+        reminderScheduler = reminderScheduler,
+    )
 
     private val _notificationPermissionRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val notificationPermissionRequests: Flow<Unit> = _notificationPermissionRequests.asSharedFlow()

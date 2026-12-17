@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,7 +35,10 @@ import com.enzatech.habitos.ui.theme.HabitOSSpacing
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 
 @Composable
-fun MeScreen(modifier: Modifier = Modifier) {
+fun MeScreen(
+    modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {},
+) {
     val container = rememberAppContainer()
     val viewModel: MeViewModel = viewModel(
         factory = habitOSViewModelFactory(container) {
@@ -48,6 +55,7 @@ fun MeScreen(modifier: Modifier = Modifier) {
 
     MeScreenContent(
         uiState = uiState,
+        onOpenSettings = onOpenSettings,
         modifier = modifier,
     )
 }
@@ -56,6 +64,7 @@ fun MeScreen(modifier: Modifier = Modifier) {
 fun MeScreenContent(
     uiState: MeUiState,
     modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {},
 ) {
     LazyColumn(
         modifier = modifier
@@ -65,7 +74,7 @@ fun MeScreenContent(
         verticalArrangement = Arrangement.spacedBy(HabitOSSpacing.md),
     ) {
         item(key = "me_header") {
-            MeHeader()
+            MeHeader(onOpenSettings = onOpenSettings)
         }
         item(key = "level_xp") {
             LevelXpCard(
@@ -111,19 +120,32 @@ fun MeScreenContent(
 }
 
 @Composable
-private fun MeHeader() {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(id = R.string.nav_me),
-            style = MaterialTheme.typography.headlineLarge,
-            color = HabitOSTheme.colors.onSurface,
-        )
-        Spacer(modifier = Modifier.height(HabitOSSpacing.xs))
-        Text(
-            text = stringResource(id = R.string.rewards_me_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-            color = HabitOSTheme.colors.onSurfaceVariant,
-        )
+private fun MeHeader(onOpenSettings: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(id = R.string.nav_me),
+                style = MaterialTheme.typography.headlineLarge,
+                color = HabitOSTheme.colors.onSurface,
+            )
+            Spacer(modifier = Modifier.height(HabitOSSpacing.xs))
+            Text(
+                text = stringResource(id = R.string.rewards_me_subtitle),
+                style = MaterialTheme.typography.bodyLarge,
+                color = HabitOSTheme.colors.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onOpenSettings) {
+            Icon(
+                imageVector = Icons.Outlined.Settings,
+                contentDescription = stringResource(id = R.string.settings_open_cd),
+                tint = HabitOSTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 
