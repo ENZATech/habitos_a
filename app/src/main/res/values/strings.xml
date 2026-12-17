@@ -310,4 +310,17 @@
     <string name="settings_about_title">About</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_about_privacy">Your data never leaves your phone.</string>
+
+    <!-- First-run onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_skip_cd">Skip onboarding and start using HabitOS</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_page_indicator_cd">Step %1$d of %2$d</string>
+    <string name="onboarding_capture_title">Capture in 2 taps</string>
+    <string name="onboarding_capture_body">Drop thoughts straight into Inbox anytime so your mind does not have to hold them.</string>
+    <string name="onboarding_plan_title">See your day clearly</string>
+    <string name="onboarding_plan_body">Pick up to 3 top tasks and anchor them on a calm timeline with a live now line.</string>
+    <string name="onboarding_start_title">Start small, recover calmly</string>
+    <string name="onboarding_start_body">Take just 2 minutes when stuck. Missed tasks roll forward quietly without shame.</string>
 </resources>

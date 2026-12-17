@@ -20,9 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.enzatech.habitos.R
 import com.enzatech.habitos.data.db.LifeAreaEntity
 import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.data.db.TaskStatus
@@ -194,6 +196,11 @@ fun TodayScreenContent(
                         currentMinuteOfDay = uiState.currentMinuteOfDay,
                         showNowLine = true,
                         onBlockClick = onTaskClick,
+                        emptyHintText = if (!uiState.isLoading && !uiState.hasAnyTasks) {
+                            stringResource(id = R.string.today_empty_body)
+                        } else {
+                            null
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }

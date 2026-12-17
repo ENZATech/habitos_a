@@ -4,14 +4,14 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:checkDebugAarMetadata
 > Task :app:processDebugNavigationResources
-> Task :app:generateDebugResValues
 > Task :app:compileDebugNavigationResources
+> Task :app:generateDebugResValues
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
 > Task :app:mergeDebugResources
+> Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
@@ -24,13 +24,51 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:kspDebugKotlin
 w: [ksp] /home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/data/db/AppDatabase.kt:13: Schema export directory was not provided to the annotation processor so Room cannot export the schema. You can either provide `room.schemaLocation` annotation processor argument by applying the Room Gradle plugin (id 'androidx.room') OR set exportSchema to false.
 
-e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:198:21 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Activity?'.
 > Task :app:compileDebugKotlin FAILED
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/HabitOSApp.kt:11:17 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/HabitOSApp.kt:12:17 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/HabitOSApp.kt:13:17 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/HabitOSApp.kt:25:9 Unresolved reference 'WorkManager'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/HabitOSApp.kt:25:83 Unresolved reference 'ExistingPeriodicWorkPolicy'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/HabitOSApp.kt:25:116 Unresolved reference 'PeriodicWorkRequestBuilder'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:193:26 Unresolved reference 'selectBadDayTasks'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:193:49 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:193:49 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:193:53 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:193:58 Unresolved reference 'id'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/MainActivity.kt:193:63 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:4:17 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:5:17 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:9:48 Unresolved reference 'WorkerParameters'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:9:68 Unresolved reference 'CoroutineWorker'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:10:36 One type argument expected for 'class Result<out T> : Serializable'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:11:19 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:13:23 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/RolloverWorker.kt:13:30 No value passed for parameter 'value'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:9:17 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:10:17 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:18:51 Unresolved reference 'WorkerParameters'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:18:71 Unresolved reference 'CoroutineWorker'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:19:36 One type argument expected for 'class Result<out T> : Serializable'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:20:54 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:21:50 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:21:83 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:22:59 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:23:85 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:24:33 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:25:44 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:27:18 Unresolved reference 'applicationContext'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:28:23 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:28:30 No value passed for parameter 'value'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:36:36 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:37:22 Unresolved reference 'work'.
+e: file:///home/runner/work/habitos/habitos/app/src/main/java/com/enzatech/habitos/work/WeeklyResetWorker.kt:37:103 Unresolved reference 'work'.
 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797520710128.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797522278042.json
 FAILURE: Build failed with an exception.
 
 * What went wrong:
+19 actionable tasks: 19 executed
 Execution failed for task ':app:compileDebugKotlin'.
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
    > Compilation error. See log for more details
@@ -52,7 +90,6 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:com
 	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
 	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
 	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-19 actionable tasks: 19 executed
 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
 	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
@@ -73,6 +110,35 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:com
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:46)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
 Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
@@ -198,6 +264,35 @@ Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionExcept
 	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:46)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
 Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details

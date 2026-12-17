@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -145,21 +146,23 @@ private fun UnscheduledTimeRow(
             verticalArrangement = Arrangement.spacedBy(HabitOSSpacing.xs),
         ) {
             items.forEach { item ->
-                val accent = item.area?.let { parseHexColor(it.colorHex, HabitOSTheme.colors.primary) }
-                    ?: HabitOSTheme.colors.primary
-                Box {
-                    AreaChip(
-                        label = item.task.title,
-                        accentColor = accent,
-                        onClick = { onTaskClick(item.task) },
-                        onLongClick = onTaskLongPress?.let { handler -> { handler(item.task) } },
-                    )
-                    if (menuTaskId == item.task.id && blockMenuContent != null) {
-                        DropdownMenu(
-                            expanded = true,
-                            onDismissRequest = onDismissMenu,
-                        ) {
-                            blockMenuContent(item.task)
+                key(item.task.id) {
+                    val accent = item.area?.let { parseHexColor(it.colorHex, HabitOSTheme.colors.primary) }
+                        ?: HabitOSTheme.colors.primary
+                    Box {
+                        AreaChip(
+                            label = item.task.title,
+                            accentColor = accent,
+                            onClick = { onTaskClick(item.task) },
+                            onLongClick = onTaskLongPress?.let { handler -> { handler(item.task) } },
+                        )
+                        if (menuTaskId == item.task.id && blockMenuContent != null) {
+                            DropdownMenu(
+                                expanded = true,
+                                onDismissRequest = onDismissMenu,
+                            ) {
+                                blockMenuContent(item.task)
+                            }
                         }
                     }
                 }
@@ -212,30 +215,32 @@ private fun TimelineGridCanvas(
         }
 
         layout.blocks.forEach { block ->
-            val topDp = (((block.startMinute - TimelineLayoutCalculator.MIN_MINUTE) / 60f) * HOUR_HEIGHT_DP).dp
-            val rawHeightDp = (((block.endMinute - block.startMinute) / 60f) * HOUR_HEIGHT_DP).dp
-            val heightDp = (rawHeightDp - 2.dp).coerceAtLeast(28.dp)
-            val columnWidth = blocksAreaWidth / block.columnCount
-            val leftOffset = LABEL_COLUMN_WIDTH + (columnWidth * block.columnIndex)
+            key(block.task.id) {
+                val topDp = (((block.startMinute - TimelineLayoutCalculator.MIN_MINUTE) / 60f) * HOUR_HEIGHT_DP).dp
+                val rawHeightDp = (((block.endMinute - block.startMinute) / 60f) * HOUR_HEIGHT_DP).dp
+                val heightDp = (rawHeightDp - 2.dp).coerceAtLeast(28.dp)
+                val columnWidth = blocksAreaWidth / block.columnCount
+                val leftOffset = LABEL_COLUMN_WIDTH + (columnWidth * block.columnIndex)
 
-            Box(
-                modifier = Modifier
-                    .offset(x = leftOffset, y = topDp + 1.dp)
-                    .width((columnWidth - 4.dp).coerceAtLeast(48.dp))
-                    .height(heightDp),
-            ) {
-                TimelineBlockCard(
-                    block = block,
-                    onClick = onBlockClick,
-                    onLongPress = onBlockLongPress,
-                    modifier = Modifier.matchParentSize(),
-                )
-                if (menuTaskId == block.task.id && blockMenuContent != null) {
-                    DropdownMenu(
-                        expanded = true,
-                        onDismissRequest = onDismissMenu,
-                    ) {
-                        blockMenuContent(block.task)
+                Box(
+                    modifier = Modifier
+                        .offset(x = leftOffset, y = topDp + 1.dp)
+                        .width((columnWidth - 4.dp).coerceAtLeast(48.dp))
+                        .height(heightDp),
+                ) {
+                    TimelineBlockCard(
+                        block = block,
+                        onClick = onBlockClick,
+                        onLongPress = onBlockLongPress,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                    if (menuTaskId == block.task.id && blockMenuContent != null) {
+                        DropdownMenu(
+                            expanded = true,
+                            onDismissRequest = onDismissMenu,
+                        ) {
+                            blockMenuContent(block.task)
+                        }
                     }
                 }
             }

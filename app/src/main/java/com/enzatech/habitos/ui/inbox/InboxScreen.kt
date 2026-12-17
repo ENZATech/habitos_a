@@ -2,6 +2,7 @@ package com.enzatech.habitos.ui.inbox
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.MaterialTheme
@@ -165,17 +168,24 @@ fun InboxScreenContent(
             )
             Spacer(modifier = Modifier.height(HabitOSSpacing.md))
             if (!uiState.isLoading && uiState.tasks.isEmpty()) {
-                EmptyState(
-                    icon = Icons.Outlined.Inbox,
-                    headline = stringResource(id = R.string.inbox_empty_headline),
-                    body = stringResource(id = R.string.inbox_empty_body),
-                    actionLabel = stringResource(id = R.string.inbox_empty_action),
-                    onAction = {
-                        focusRequester.requestFocus()
-                        keyboardController?.show()
-                    },
-                    modifier = Modifier.weight(1f),
-                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    EmptyState(
+                        icon = Icons.Outlined.Inbox,
+                        headline = stringResource(id = R.string.inbox_empty_headline),
+                        body = stringResource(id = R.string.inbox_empty_body),
+                        actionLabel = stringResource(id = R.string.inbox_empty_action),
+                        onAction = {
+                            focusRequester.requestFocus()
+                            keyboardController?.show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier

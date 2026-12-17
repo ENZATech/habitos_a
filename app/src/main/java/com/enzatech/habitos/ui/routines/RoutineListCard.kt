@@ -58,19 +58,21 @@ fun RoutineListCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(HabitOSSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(HabitOSSpacing.xs),
                 ) {
                     Text(
                         text = item.routine.name,
                         style = MaterialTheme.typography.titleMedium,
                         color = HabitOSTheme.colors.onSurface,
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
                     if (item.routine.isEssential) {
                         Surface(
                             shape = HabitOSShapeTokens.Chip,
                             color = HabitOSTheme.colors.primary.copy(alpha = 0.14f),
+                            modifier = Modifier.align(Alignment.CenterVertically),
                         ) {
                             Text(
                                 text = stringResource(id = R.string.routines_essential_badge),

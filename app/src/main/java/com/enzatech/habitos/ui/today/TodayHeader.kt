@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -37,6 +39,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TodayHeader(
     epochDay: Long,
@@ -83,15 +86,16 @@ fun TodayHeader(
             )
         }
         Spacer(modifier = Modifier.height(HabitOSSpacing.sm))
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(HabitOSSpacing.xs),
         ) {
             Text(
                 text = progressText,
                 style = MaterialTheme.typography.labelLarge,
                 color = HabitOSTheme.colors.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterVertically),
             )
             if (!isBadDay) {
                 AreaChip(
