@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">HabitOS</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_inbox">Inbox</string>
+    <string name="nav_plan">Plan</string>
+    <string name="nav_routines">Routines</string>
+    <string name="nav_me">Me</string>
+
+    <!-- Phase 1 placeholder subtitles -->
+    <string name="placeholder_today_subtitle">One thing at a time.</string>
+    <string name="placeholder_inbox_subtitle">Capture thoughts without friction.</string>
+    <string name="placeholder_plan_subtitle">See your week clearly.</string>
+    <string name="placeholder_routines_subtitle">Gentle daily anchors.</string>
+    <string name="placeholder_me_subtitle">Progress, streaks, and settings.</string>
 </resources>

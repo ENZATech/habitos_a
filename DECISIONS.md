@@ -10,3 +10,13 @@
   - `coreKtx = "1.18.0"`, `activityCompose = "1.13.0"`, `junit = "4.13.2"`.
 - **Adaptive Icon**: Used vector drawables (`ic_launcher_background.xml` in `#4F5FC9` and `ic_launcher_foreground.xml` white checkmark) with `mipmap-anydpi-v26` adaptive icon XMLs (`minSdk = 26`, so adaptive icons are supported on all target devices without legacy bitmap densities).
 - **Manifest Permissions**: Kept Phase 0 manifest minimal (launcher `MainActivity` only; no `INTERNET` permission). Notification/alarm/boot permissions (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`) will be added in Phase 7 alongside `ReminderScheduler` and `BootReceiver`.
+
+## Phase 1: Theme, Shared Components, Navigation
+
+- **Dependencies (`gradle/libs.versions.toml`)**:
+  - `navigationCompose = "2.9.8"` (latest `2.9.x` release supporting `compileSdk = 36` and AGP `8.13.2`; `2.10.x` requires `compileSdk = 37` and AGP `9.2.0`).
+  - `lifecycle = "2.10.0"` (`lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`).
+  - `androidx.compose.material:material-icons-extended` managed by Compose BOM `2026.06.01` (`1.7.8`).
+- **No-Red Material 3 Error Mapping (`ui/theme/Theme.kt`)**: Material 3 default `lightColorScheme` / `darkColorScheme` maps `error` slots to red. Overrode `error`, `onError`, `errorContainer`, and `onErrorContainer` to warm amber tones (`warning`) in both themes to honour "Never use red anywhere."
+- **Life-Area Chip Text in Dark Mode (`ui/theme/Color.kt`)**: `PLAN.md` Part 6 gives light chip fills and light chip text shades for the 6 seeded life areas and states dark mode uses a light shade. Mapped the 6 seeded accents to their soft light fill tints in dark mode (and dark shades in light mode) on top of the 18%-opacity accent chip background so contrast stays well above 4.5:1.
+- **Me Tab Screen Location (`ui/rewards/MeScreen.kt`)**: Part 4 lists `ui/rewards` and `ui/settings` while Phase 10 hosts Rewards inside the Me tab. Placed `MeScreen` in `ui/rewards/` so Rewards and Settings integrate naturally without creating an extra unreferenced package.
