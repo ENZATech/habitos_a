@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,7 +47,8 @@ private const val HOUR_HEIGHT_DP = 64f
 private val LABEL_COLUMN_WIDTH = 56.dp
 
 /**
- * Reusable 06:00-23:00 day timeline (64dp/hr) with a moving coral 'now' line and auto-scroll.
+ * Reusable 06:00-23:00 day timeline (64dp/hr) with a moving coral 'now' line,
+ * side-by-side overlap layout, and optional long-press context menu.
  */
 @Composable
 fun DayTimeline(
@@ -56,6 +58,11 @@ fun DayTimeline(
     onBlockClick: (TaskEntity) -> Unit,
     modifier: Modifier = Modifier,
     onBlockLongPress: ((TaskEntity) -> Unit)? = null,
+    menuTaskId: Long? = null,
+    onDismissMenu: () -> Unit = {},
+    blockMenuContent: (@Composable (TaskEntity) -> Unit)? = null,
+    unscheduledTitle: String = stringResource(id = R.string.today_timeline_unscheduled),
+    emptyHintText: String? = null,
     showUnscheduledSection: Boolean = true,
 ) {
     val scrollState = rememberScrollState()
@@ -76,10 +83,23 @@ fun DayTimeline(
     Column(modifier = modifier.fillMaxWidth()) {
         if (showUnscheduledSection && layout.unscheduled.isNotEmpty()) {
             UnscheduledTimeRow(
+                title = unscheduledTitle,
                 items = layout.unscheduled,
                 onTaskClick = onBlockClick,
+                onTaskLongPress = onBlockLongPress,
+                menuTaskId = menuTaskId,
+                onDismissMenu = onDismissMenu,
+                blockMenuContent = blockMenuContent,
             )
             Spacer(modifier = Modifier.height(HabitOSSpacing.sm))
+        }
+        if (emptyHintText != null && layout.blocks.isEmpty() && layout.unscheduled.isEmpty()) {
+            Text(
+                text = emptyHintText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = HabitOSTheme.colors.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = HabitOSSpacing.sm),
+            )
         }
         Column(
             modifier = Modifier
@@ -94,6 +114,9 @@ fun DayTimeline(
                 showNowLine = showNowLine,
                 onBlockClick = onBlockClick,
                 onBlockLongPress = onBlockLongPress,
+                menuTaskId = menuTaskId,
+                onDismissMenu = onDismissMenu,
+                blockMenuContent = blockMenuContent,
             )
         }
     }
@@ -102,12 +125,17 @@ fun DayTimeline(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UnscheduledTimeRow(
+    title: String,
     items: List<TodayTaskItem>,
     onTaskClick: (TaskEntity) -> Unit,
+    onTaskLongPress: ((TaskEntity) -> Unit)?,
+    menuTaskId: Long?,
+    onDismissMenu: () -> Unit,
+    blockMenuContent: (@Composable (TaskEntity) -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = stringResource(id = R.string.today_timeline_unscheduled),
+            text = title,
             style = MaterialTheme.typography.titleSmall,
             color = HabitOSTheme.colors.onSurfaceVariant,
         )
@@ -119,11 +147,22 @@ private fun UnscheduledTimeRow(
             items.forEach { item ->
                 val accent = item.area?.let { parseHexColor(it.colorHex, HabitOSTheme.colors.primary) }
                     ?: HabitOSTheme.colors.primary
-                AreaChip(
-                    label = item.task.title,
-                    accentColor = accent,
-                    onClick = { onTaskClick(item.task) },
-                )
+                Box {
+                    AreaChip(
+                        label = item.task.title,
+                        accentColor = accent,
+                        onClick = { onTaskClick(item.task) },
+                        onLongClick = onTaskLongPress?.let { handler -> { handler(item.task) } },
+                    )
+                    if (menuTaskId == item.task.id && blockMenuContent != null) {
+                        DropdownMenu(
+                            expanded = true,
+                            onDismissRequest = onDismissMenu,
+                        ) {
+                            blockMenuContent(item.task)
+                        }
+                    }
+                }
             }
         }
     }
@@ -136,6 +175,9 @@ private fun TimelineGridCanvas(
     showNowLine: Boolean,
     onBlockClick: (TaskEntity) -> Unit,
     onBlockLongPress: ((TaskEntity) -> Unit)?,
+    menuTaskId: Long?,
+    onDismissMenu: () -> Unit,
+    blockMenuContent: (@Composable (TaskEntity) -> Unit)?,
 ) {
     val totalHours = TimelineLayoutCalculator.END_HOUR - TimelineLayoutCalculator.START_HOUR
     val totalHeight = (totalHours * HOUR_HEIGHT_DP).dp
@@ -176,15 +218,27 @@ private fun TimelineGridCanvas(
             val columnWidth = blocksAreaWidth / block.columnCount
             val leftOffset = LABEL_COLUMN_WIDTH + (columnWidth * block.columnIndex)
 
-            TimelineBlockCard(
-                block = block,
-                onClick = onBlockClick,
-                onLongPress = onBlockLongPress,
+            Box(
                 modifier = Modifier
                     .offset(x = leftOffset, y = topDp + 1.dp)
                     .width((columnWidth - 4.dp).coerceAtLeast(48.dp))
                     .height(heightDp),
-            )
+            ) {
+                TimelineBlockCard(
+                    block = block,
+                    onClick = onBlockClick,
+                    onLongPress = onBlockLongPress,
+                    modifier = Modifier.matchParentSize(),
+                )
+                if (menuTaskId == block.task.id && blockMenuContent != null) {
+                    DropdownMenu(
+                        expanded = true,
+                        onDismissRequest = onDismissMenu,
+                    ) {
+                        blockMenuContent(block.task)
+                    }
+                }
+            }
         }
 
         if (showNowLine &&

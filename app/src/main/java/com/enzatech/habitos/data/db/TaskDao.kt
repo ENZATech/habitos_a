@@ -111,6 +111,16 @@ interface TaskDao {
 
     @Query(
         """
+        SELECT * FROM tasks
+        WHERE scheduledEpochDay BETWEEN :startEpochDay AND :endEpochDay
+          AND parentTaskId IS NULL
+        ORDER BY scheduledEpochDay ASC, startMinute ASC
+        """,
+    )
+    suspend fun getTasksInRange(startEpochDay: Long, endEpochDay: Long): List<TaskEntity>
+
+    @Query(
+        """
         SELECT COUNT(*) FROM tasks
         WHERE scheduledEpochDay = :epochDay
           AND isBig3 = 1

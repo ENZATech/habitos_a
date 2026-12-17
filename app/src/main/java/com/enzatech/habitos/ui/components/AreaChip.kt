@@ -1,7 +1,8 @@
 package com.enzatech.habitos.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -31,6 +32,7 @@ import com.enzatech.habitos.ui.theme.areaChipTextColor
  * Life-area pill with 8dp corners, 18% accent tint fill, and high-contrast text.
  * Interactive chips expand their tap target to at least 48dp.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AreaChip(
     label: String,
@@ -38,6 +40,7 @@ fun AreaChip(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     contentDescription: String? = label,
 ) {
     val isDark = HabitOSTheme.colors.isDark
@@ -75,7 +78,11 @@ fun AreaChip(
                         this.contentDescription = contentDescription
                     }
                 }
-                .clickable(role = Role.Button, onClick = onClick),
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             pill()

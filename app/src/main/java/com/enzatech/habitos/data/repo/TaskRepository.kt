@@ -38,6 +38,9 @@ class TaskRepository(private val taskDao: TaskDao) {
     suspend fun getTasksForDay(epochDay: Long): List<TaskEntity> =
         taskDao.getTasksForDay(epochDay)
 
+    suspend fun getTasksInRange(startEpochDay: Long, endEpochDay: Long): List<TaskEntity> =
+        taskDao.getTasksInRange(startEpochDay, endEpochDay)
+
     suspend fun getFuturePlannedTasksWithReminders(fromEpochDay: Long): List<TaskEntity> =
         taskDao.getFuturePlannedTasksWithReminders(fromEpochDay)
 

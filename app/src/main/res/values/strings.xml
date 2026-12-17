@@ -9,9 +9,24 @@
     <string name="nav_me">Me</string>
 
     <!-- Phase 1 placeholder subtitles -->
-    <string name="placeholder_plan_subtitle">See your week clearly.</string>
     <string name="placeholder_routines_subtitle">Gentle daily anchors.</string>
     <string name="placeholder_me_subtitle">Progress, streaks, and settings.</string>
+
+    <!-- Plan -->
+    <string name="plan_schedule_fab">Schedule</string>
+    <string name="plan_schedule_fab_cd">Schedule a task on this day</string>
+    <string name="plan_today_chip">Today</string>
+    <string name="plan_today_chip_cd">Jump to today</string>
+    <string name="plan_day_cd">%1$s, %2$s</string>
+    <string name="plan_day_has_tasks_cd">%1$s, %2$s, has scheduled tasks</string>
+    <string name="plan_unscheduled_section">Unscheduled</string>
+    <string name="plan_empty_day_hint">Nothing timed here yet. Tap Schedule below to add a block.</string>
+    <string name="plan_move_tomorrow">Move to tomorrow</string>
+    <string name="plan_move_next_slot">Move to next free slot</string>
+    <string name="plan_moved_tomorrow_msg">Moved \"%1$s\" to tomorrow</string>
+    <string name="plan_moved_slot_same_day_msg">Moved \"%1$s\" to %2$s</string>
+    <string name="plan_moved_slot_other_day_msg">Moved \"%1$s\" to %2$s at %3$s</string>
+    <string name="plan_no_free_slot_msg">No free slot found in the next two weeks</string>
 
     <!-- Today -->
     <string name="today_progress_count">%1$d of %2$d done</string>

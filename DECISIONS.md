@@ -43,3 +43,10 @@
 - **Now / Next / Later Selection (`TodaySectionPlanner.kt`)**: `Now` picks the earliest unfinished timed block covering the current minute, falling back to the first unfinished Big 3 task; `Next` picks the earliest upcoming unfinished scheduled block (`startMinute > currentMinuteOfDay`); `Later` holds all remaining non-skipped tasks for today (collapsed by default).
 - **Timeline Unscheduled & Overlap Handling (`TimelineLayoutCalculator.kt`, `DayTimeline.kt`)**: Placed the reusable `06:00–23:00` (`64dp/hr`) timeline in `ui/components/timeline/` with column splitting for overlapping blocks and a top unscheduled-time chip strip so tasks scheduled for today without a start time remain visible and tappable in Timeline mode.
 - **Pending Focus & Routine Launch (`TodayScreen.kt`)**: Tapping Start on a Big 3 card or Run on a Routine card shows a gentle pending-feature snackbar until Phases 6 (`focus/{taskId}`) and 8 (routine runner) wire those destinations.
+
+## Phase 5: Plan Tab
+
+- **Week Strip Pager (`PlanWeekStrip.kt`)**: Used `HorizontalPager` anchored at page 500 (1001-page range, Monday–Sunday per page) and observed a 3-week range (`weekStart - 7` to `weekStart + 13`) so task dots on neighboring weeks render immediately during swipes.
+- **Unscheduled Section in Plan (`DayTimeline.kt`, `AreaChip.kt`)**: Reused `DayTimeline` from Phase 4 with optional `combinedClickable` long-press support on both timed blocks and unscheduled-time chips so every task on a planned day can be edited or moved via the long-press menu.
+- **Next Free Slot (`NextFreeSlotFinder.kt`)**: Searches 5-minute aligned slots starting from `now` (if target is today) or `06:00` (if future day) up to `23:00`, ignoring `DONE` / `SKIPPED` tasks and the task being moved, and spilling cleanly into subsequent days (`06:00`) up to 14 days ahead if the current day has no remaining gap.
+- **Move to Tomorrow (`PlanViewModel.kt`)**: Moves the task to `LocalDate.now().plusDays(1)` as `PLANNED` while preserving its `startMinute` (if set).
